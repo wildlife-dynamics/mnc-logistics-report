@@ -1,588 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MNC Logistics Report — Documentation</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 15px;
-      line-height: 1.7;
-      color: #2d2d2d;
-      background: #f7f8fa;
-    }
-
-    /* ── Layout ── */
-    .page {
-      max-width: 860px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 0 56px 72px;
-      min-height: 100vh;
-    }
-
-    /* ── Colour tokens ── */
-    :root {
-      --green-dark: #115631;
-      --green-mid:  #2d6a4f;
-      --amber:      #e7a553;
-      --slate:      #3d3d3d;
-      --light-grey: #f5f5f5;
-      --mid-grey:   #cccccc;
-      --border:     #e2e4e8;
-    }
-
-    /* ── Top nav ── */
-    .topnav {
-      background: var(--green-dark);
-      color: #fff;
-    }
-    .topnav-inner {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 14px 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .topnav-brand {
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.02em;
-    }
-    .topnav-links { display: flex; gap: 18px; }
-    .topnav-links a {
-      color: #d9ebe0;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .topnav-links a:hover { color: #fff; text-decoration: underline; }
-
-    /* ── Header / cover ── */
-    .cover {
-      border-left: 5px solid var(--green-dark);
-      padding: 20px 24px;
-      margin: 40px 0;
-      background: #f0f7f2;
-      border-radius: 0 6px 6px 0;
-    }
-    .cover h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--green-dark);
-      margin-bottom: 6px;
-    }
-    .cover .subtitle {
-      font-size: 0.95rem;
-      color: #555;
-    }
-    .badge {
-      display: inline-block;
-      background: var(--green-dark);
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 10px;
-      margin-top: 10px;
-      letter-spacing: 0.04em;
-    }
-
-    /* ── Resource cards ── */
-    .resource-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin: 24px 0 8px;
-    }
-    @media (max-width: 600px) {
-      .resource-grid { grid-template-columns: 1fr; }
-    }
-    .resource-card {
-      display: block;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 18px;
-      text-decoration: none;
-      color: inherit;
-      transition: box-shadow 0.15s, border-color 0.15s;
-    }
-    .resource-card:hover {
-      border-color: var(--green-mid);
-      box-shadow: 0 2px 10px rgba(17,86,49,0.12);
-    }
-    .resource-card .icon { font-size: 1.3rem; }
-    .resource-card .title {
-      font-weight: 700;
-      color: var(--green-dark);
-      margin: 6px 0 3px;
-      font-size: 0.98rem;
-    }
-    .resource-card .desc { font-size: 0.82rem; color: #666; }
-
-    /* ── Headings ── */
-    h2 {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--green-dark);
-      margin: 40px 0 10px;
-      padding-bottom: 6px;
-      border-bottom: 2px solid var(--green-dark);
-    }
-    h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--green-mid);
-      margin: 28px 0 8px;
-    }
-    h4 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--slate);
-      margin: 18px 0 6px;
-    }
-
-    /* ── Body text ── */
-    p { margin-bottom: 12px; }
-
-    hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 32px 0;
-    }
-
-    /* ── Config sections ── */
-    .config-step {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 36px;
-    }
-    .config-step-header {
-      background: var(--green-dark);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .config-step-header .num {
-      background: rgba(255,255,255,0.25);
-      border-radius: 50%;
-      width: 26px;
-      height: 26px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .config-step-header h3 {
-      color: #fff;
-      margin: 0;
-      font-size: 1rem;
-    }
-    .config-step-body {
-      padding: 20px 24px;
-    }
-
-    /* ── Code / pre ── */
-    code {
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-      font-size: 0.85em;
-      background: var(--light-grey);
-      color: #c0392b;
-      padding: 1px 5px;
-      border-radius: 3px;
-    }
-    pre {
-      background: var(--light-grey);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px 18px;
-      font-size: 0.85rem;
-      overflow-x: auto;
-      margin: 12px 0;
-    }
-    pre code { background: none; color: #2d2d2d; padding: 0; }
-
-    /* ── Tables ── */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      margin: 14px 0;
-    }
-    thead tr { background: var(--green-dark); color: #fff; }
-    thead th {
-      padding: 9px 12px;
-      text-align: left;
-      font-weight: 600;
-    }
-    tbody tr:nth-child(even) { background: var(--light-grey); }
-    tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
-    tbody tr:last-child td { border-bottom: none; }
-
-    /* ── Callouts ── */
-    .callout {
-      border-left: 4px solid var(--amber);
-      background: #fff8e1;
-      padding: 10px 16px;
-      border-radius: 0 6px 6px 0;
-      font-size: 0.88rem;
-      color: #555;
-      margin: 14px 0;
-    }
-    .callout strong { color: #333; }
-
-    /* ── Bullet lists ── */
-    ul, ol { padding-left: 22px; margin-bottom: 12px; }
-    li { margin-bottom: 5px; }
-
-    /* ── Output files section ── */
-    .output-grid {
-      display: grid;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .output-item {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px 16px;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-    }
-    .output-icon {
-      font-size: 1.4rem;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .output-file { font-family: monospace; font-size: 0.82rem; color: var(--green-dark); font-weight: 600; }
-    .output-desc { font-size: 0.85rem; color: #555; margin-top: 2px; }
-
-    /* ── Run steps ── */
-    .run-steps { list-style: none; padding: 0; counter-reset: run-step; }
-    .run-steps li {
-      counter-increment: run-step;
-      display: flex;
-      gap: 14px;
-      margin-bottom: 10px;
-      align-items: flex-start;
-    }
-    .run-steps li::before {
-      content: counter(run-step);
-      flex-shrink: 0;
-      width: 24px;
-      height: 24px;
-      background: var(--green-mid);
-      color: #fff;
-      border-radius: 50%;
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 3px;
-    }
-
-    footer {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 24px 56px 40px;
-      font-size: 0.8rem;
-      color: #888;
-    }
-    footer a { color: var(--green-mid); }
-  </style>
+  <title>MNC Logistics Report</title>
+  <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
-
-  <div class="topnav">
-    <div class="topnav-inner">
-      <div class="topnav-brand">logistics_report</div>
-      <div class="topnav-links">
-        <a href="#overview">Overview</a>
-        <a href="#configuration">Configuration</a>
-        <a href="#outputs">Outputs</a>
-        <a href="assets/mnc_logistics_report_technical_guide.pdf">Technical Guide</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">MNC Logistics Report</a>
+      <nav>
+        <a href="index.html" class="active">Overview</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="troubleshooting.html">Troubleshooting</a>
         <a href="https://github.com/wildlife-dynamics/mnc-logistics-report">GitHub</a>
-      </div>
+      </nav>
     </div>
-  </div>
+  </header>
 
-<div class="page">
-
-  <!-- ── Cover ── -->
-  <div class="cover">
+  <main>
     <h1>MNC Logistics Report</h1>
-    <p class="subtitle">Balloon Landings, Airstrip Operations, Airstrip Maintenance & Airline Complaints — EarthRanger Logistics Reporting</p>
-    <span class="badge">logistics_report</span>
-  </div>
+    <p class="lede">Airstrip clients, balloon landings and airstrip maintenance at Mara North Conservancy, from the events recorded in EarthRanger: who arrived and left through the airstrip for each camp and lodge, balloon passengers per company and lodge, and a log of maintenance, as tables and charts on one dashboard.</p>
 
-  <p>
-    This site documents the MNC Logistics Report Ecoscope workflow, which fetches balloon landing,
-    airstrip operations, airstrip maintenance, and airline complaint events from EarthRanger for a
-    configured time window, flattens and cleans each event type's details, and publishes the result
-    as summary CSV tables and an interactive dashboard.
-  </p>
+    <figure>
+      <img src="assets/dashboard-overview.png" alt="Four of the dashboard's charts: airstrip clients over time, airstrip clients by camp or lodge, balloon passengers over time and airstrip maintenance over time" />
+      <figcaption>Four of the five charts, from the workflow's test data: made-up camps, balloon companies and maintenance, July to September 2026.</figcaption>
+    </figure>
 
-  <div class="resource-grid">
-    <a class="resource-card" href="assets/mnc_logistics_report_technical_guide.pdf">
-      <div class="icon">🛠️</div>
-      <div class="title">Technical Guide (PDF)</div>
-      <div class="desc">Full task-by-task breakdown of the compiled workflow spec, for engineers and reviewers.</div>
-    </a>
-    <a class="resource-card" href="assets/MNC_Logistics_Report_User_Guide.pdf">
-      <div class="icon">📘</div>
-      <div class="title">User Guide (PDF)</div>
-      <div class="desc">Printable copy of this configuration guide, for offline reference.</div>
-    </a>
-  </div>
-
-  <hr />
-
-  <!-- ── Overview ── -->
-  <h2 id="overview">Overview</h2>
-
-  <p>The workflow delivers, for each run:</p>
-
-  <table>
-    <thead>
-      <tr><th>Output</th><th>Format</th><th>Description</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code>balloon_landing_summary_table</code></td>
-        <td>CSV</td>
-        <td>Passenger records grouped by balloon company and lodge (Date, Balloon Company, Where Are Clients Staying, No Of Passengers)</td>
-      </tr>
-      <tr>
-        <td><code>airstrip_operations_summary_table</code></td>
-        <td>CSV</td>
-        <td>Total client counts per camp/lodge pivoted by arrival and departure direction (Camp Lodge, Arrival, Departure)</td>
-      </tr>
-      <tr>
-        <td><code>airstrip_maintenance_summary_table</code></td>
-        <td>CSV</td>
-        <td>Dated log of airstrip maintenance activities (Date, Maintenance Type)</td>
-      </tr>
-      <tr>
-        <td>MNC Logistics Dashboard</td>
-        <td>Dashboard</td>
-        <td>Sortable/filterable table widget for each of the three summary tables above</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <hr />
-
-  <!-- ── Prerequisites ── -->
-  <h2>Prerequisites</h2>
-
-  <p>Before running the workflow, ensure you have:</p>
-  <ul>
-    <li>
-      Access to an <strong>EarthRanger</strong> instance with the following events recorded for the
-      analysis period:
-      <ul>
-        <li><code>balloon_landing</code></li>
-        <li><code>airstrip_operations</code></li>
-        <li><code>airstrip_maintenance</code></li>
-        <li><code>airline_complaint</code></li>
-      </ul>
-    </li>
-  </ul>
-
-  <hr />
-
-  <!-- ── Configuration ── -->
-  <h2 id="configuration">Step-by-Step Configuration</h2>
-
-  <!-- Step 1 -->
-  <div class="config-step">
-    <div class="config-step-header">
-      <div class="num">1</div>
-      <h3>Add the Workflow Template</h3>
+    <div class="card-grid">
+      <a class="card" href="user-guide.html">
+        <h2>User Guide</h2>
+        <p>Add the workflow, fill in the form, run it, and read each table and chart.</p>
+      </a>
+      <a class="card" href="troubleshooting.html">
+        <h2>Troubleshooting</h2>
+        <p>Empty sections, totals that don't match, and the checks a pull request has to pass.</p>
+      </a>
     </div>
-    <div class="config-step-body">
-      <p>
-        In the workflow runner, go to <strong>Workflow Templates</strong> and click
-        <strong>Add Workflow Template</strong>. Paste the GitHub repository URL into the
-        <strong>Github Link</strong> field and click <strong>Add Template</strong>.
-      </p>
-      <pre><code>https://github.com/wildlife-dynamics/mnc-logistics-report.git</code></pre>
-    </div>
-  </div>
 
-  <!-- Step 2 -->
-  <div class="config-step">
-    <div class="config-step-header">
-      <div class="num">2</div>
-      <h3>Configure the EarthRanger Connection</h3>
-    </div>
-    <div class="config-step-body">
-      <p>
-        Navigate to <strong>Data Sources</strong> and click <strong>Connect</strong>, then select
-        <strong>EarthRanger</strong>. Fill in the connection form:
-      </p>
-      <table>
-        <thead><tr><th>Field</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td>Data Source Name</td><td>A label to identify this connection (e.g. <code>Mara North Conservancy</code>)</td></tr>
-          <tr><td>EarthRanger URL</td><td>Your instance URL (e.g. <code>your-site.pamdas.org</code>)</td></tr>
-          <tr><td>EarthRanger Username</td><td>Your EarthRanger username</td></tr>
-          <tr><td>EarthRanger Password</td><td>Your EarthRanger password</td></tr>
-        </tbody>
-      </table>
-      <div class="callout">
-        <strong>Note:</strong> Credentials are not validated at setup time. Any authentication errors will appear when the workflow runs.
-      </div>
-      <p>Click <strong>Connect</strong> to save.</p>
-    </div>
-  </div>
+    <h2>What it produces</h2>
+    <ul>
+      <li><strong>Airstrip Client Totals</strong>: for each camp or lodge, the clients who arrived and departed through the airstrip in the period, with a total column and a total row.</li>
+      <li><strong>Balloon Landings</strong>: one row per landing, with the balloon company, where the clients are staying and the number of passengers.</li>
+      <li><strong>Airstrip Maintenance Log</strong>: one row per maintenance event, with its date and type.</li>
+      <li><strong>Five charts</strong>: airstrip clients over time (arrivals and departures) and by camp or lodge, balloon passengers over time and by lodge (coloured by company), and airstrip maintenance over time (by type). The time charts group by day, week, month or year, picked from the span the events cover unless you choose one, counted in your time zone.</li>
+      <li><strong>Files to download</strong>: each table as a CSV and each chart as a PNG image, listed on the dashboard. Each table can also be downloaded from its own widget.</li>
+    </ul>
 
-  <!-- Step 3 -->
-  <div class="config-step">
-    <div class="config-step-header">
-      <div class="num">3</div>
-      <h3>Select the Workflow</h3>
-    </div>
-    <div class="config-step-body">
-      <p>
-        After the template is added, it appears in the <strong>Workflow Templates</strong> list as
-        <strong>logistics_report</strong>. Click the card to open the workflow configuration form.
-      </p>
-    </div>
-  </div>
+    <h2>What you need</h2>
+    <ul>
+      <li>An EarthRanger data source for Mara North Conservancy, with read access to events.</li>
+      <li>Events of the types <strong>Airstrip Operations</strong> (<code>airstrip_operations</code>), <strong>Balloon Landing</strong> (<code>balloon_landing</code>) and <strong>Airstrip Maintenance</strong> (<code>airstrip_maintenance</code>). The event types are fixed in the workflow; they are not on the form. A type with no events in the period leaves its table and charts empty; the rest of the report still runs.</li>
+    </ul>
 
-  <!-- Step 4 -->
-  <div class="config-step">
-    <div class="config-step-header">
-      <div class="num">4</div>
-      <h3>Configure Workflow Details, Time Range, and EarthRanger Connection</h3>
-    </div>
-    <div class="config-step-body">
-      <p>The configuration form has three sections on a single page.</p>
+    <h2>Get started</h2>
+    <p>Start with the <a href="user-guide.html">User Guide</a>. If a run fails or a number looks wrong, see <a href="troubleshooting.html">Troubleshooting</a>.</p>
+  </main>
 
-      <h4>Set Workflow Details</h4>
-      <table>
-        <thead><tr><th>Field</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td>Workflow Name</td><td>A short name to identify this run</td></tr>
-          <tr><td>Workflow Description</td><td>Optional notes (e.g. reporting month or site)</td></tr>
-        </tbody>
-      </table>
-
-      <h4>Time Range</h4>
-      <table>
-        <thead><tr><th>Field</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td>Timezone</td><td>Select the local timezone (e.g. <code>Africa/Nairobi UTC+03:00</code>)</td></tr>
-          <tr><td>Since</td><td>Start date and time — all logistics events from this point are fetched</td></tr>
-          <tr><td>Until</td><td>End date and time of the analysis window</td></tr>
-        </tbody>
-      </table>
-
-      <h4>Connect to EarthRanger</h4>
-      <p>
-        Select the EarthRanger data source configured in Step 2 from the <strong>Data Source</strong>
-        dropdown (e.g. <code>Mara North Conservancy</code>).
-      </p>
-
-      <p>Once all three sections are filled, click <strong>Submit</strong>.</p>
-    </div>
-  </div>
-
-  <hr />
-
-  <!-- ── Running ── -->
-  <h2>Running the Workflow</h2>
-
-  <p>Once submitted, the runner will:</p>
-
-  <ol class="run-steps">
-    <li>Fetch <code>balloon_landing</code>, <code>airstrip_operations</code>, <code>airstrip_maintenance</code>, and <code>airline_complaint</code> events for the analysis period from EarthRanger as point geometries; extract the date from each event's timestamp; add a temporal index.</li>
-    <li>Filter <code>balloon_landing</code> events; process and flatten event details (mapping field IDs to display titles); drop the <code>event_details__</code> prefix; retain and rename relevant columns (<code>balloon_company</code>, <code>where_are_clients_staying</code>, <code>no_of_passengers</code>); clean bracket characters; rename columns to display-friendly headers (<code>Date</code>, <code>Balloon Company</code>, <code>Where Are Clients Staying</code>, <code>No Of Passengers</code>); save as <code>balloon_landing_summary_table.csv</code> and render as the <strong>Balloon Landing Summary</strong> dashboard widget.</li>
-    <li>Filter <code>airstrip_operations</code> events; process and flatten event details; drop the <code>event_details__</code> prefix; rename columns (<code>airline</code>, <code>arrival_departure</code>, <code>attendant</code>, <code>camp_lodge</code>, <code>no_of_clients</code>); clean bracket characters; convert client counts to integer; compute totals per camp/lodge by direction; pivot by arrival/departure; convert pivoted values to integer; rename columns to display-friendly headers (<code>Camp Lodge</code>, <code>Arrival</code>, <code>Departure</code>); save as <code>airstrip_operations_summary_table.csv</code> and render as the <strong>Airstrip Operations Summary</strong> dashboard widget.</li>
-    <li>Filter <code>airstrip_maintenance</code> events; process and flatten event details; drop the <code>event_details__</code> prefix; retain date and maintenance type columns; rename columns to display-friendly headers (<code>Date</code>, <code>Maintenance Type</code>); save as <code>airstrip_maintenance_summary_table.csv</code> and render as the <strong>Airstrip Maintenance Summary</strong> dashboard widget.</li>
-    <li>Filter <code>airline_complaint</code> events; process and flatten event details; drop the <code>event_details__</code> prefix. This branch is not yet published to a summary table or dashboard widget.</li>
-    <li>Assemble the <strong>MNC Logistics Dashboard</strong>, combining workflow details, time range, groupers, and the three table widgets above.</li>
-    <li>Save all outputs to the directory specified by <code>ECOSCOPE_WORKFLOWS_RESULTS</code>.</li>
-  </ol>
-
-  <div class="callout">
-    <strong>Note:</strong> Steps are automatically skipped if their input data is empty or an upstream step was skipped, so a run with no events of a given type will simply omit that branch's output rather than failing.
-  </div>
-
-  <hr />
-
-  <!-- ── Output Files ── -->
-  <h2 id="outputs">Output Files</h2>
-
-  <p>All outputs are written to <code>$ECOSCOPE_WORKFLOWS_RESULTS/</code>.</p>
-
-  <div class="output-grid">
-    <div class="output-item">
-      <div class="output-icon">🎈</div>
-      <div>
-        <div class="output-file">balloon_landing_summary_table.csv</div>
-        <div class="output-desc">Passenger records by balloon company and lodge. Columns: <code>Date</code>, <code>Balloon Company</code>, <code>Where Are Clients Staying</code>, <code>No Of Passengers</code></div>
-      </div>
-    </div>
-    <div class="output-item">
-      <div class="output-icon">✈️</div>
-      <div>
-        <div class="output-file">airstrip_operations_summary_table.csv</div>
-        <div class="output-desc">Total clients per camp/lodge pivoted by arrival and departure. Columns: <code>Camp Lodge</code>, <code>Arrival</code>, <code>Departure</code></div>
-      </div>
-    </div>
-    <div class="output-item">
-      <div class="output-icon">🛠️</div>
-      <div>
-        <div class="output-file">airstrip_maintenance_summary_table.csv</div>
-        <div class="output-desc">Dated log of airstrip maintenance activity types. Columns: <code>Date</code>, <code>Maintenance Type</code></div>
-      </div>
-    </div>
-  </div>
-
-  <h3>Dashboard</h3>
-  <p>The workflow run also produces the <strong>MNC Logistics Dashboard</strong>, viewable in the workflow runner, with one interactive table widget per summary table:</p>
-
-  <table>
-    <thead><tr><th>Widget</th><th>Source table</th></tr></thead>
-    <tbody>
-      <tr><td>Balloon Landing Summary</td><td><code>balloon_landing_summary_table.csv</code></td></tr>
-      <tr><td>Airstrip Operations Summary</td><td><code>airstrip_operations_summary_table.csv</code></td></tr>
-      <tr><td>Airstrip Maintenance Summary</td><td><code>airstrip_maintenance_summary_table.csv</code></td></tr>
-    </tbody>
-  </table>
-
-  <div class="callout">
-    <strong>Note:</strong> Each widget is sortable and filterable in place; downloading directly from the widget is disabled — use the corresponding CSV output file for that.
-  </div>
-
-  <hr />
-
-  <h2>Further Reading</h2>
-  <p>
-    For an implementation-level breakdown of every task in the compiled workflow spec — dependency
-    versions, skip conditions, and the full event-processing pipeline — see the
-    <a href="assets/mnc_logistics_report_technical_guide.pdf">Technical Guide (PDF)</a>.
-  </p>
-
-</div>
-
-<footer>
-  Source: <a href="https://github.com/wildlife-dynamics/mnc-logistics-report">wildlife-dynamics/mnc_logistics_report</a>
-</footer>
-
+  <footer class="site-footer">
+    <p>MNC Logistics Report &middot; <a href="https://github.com/wildlife-dynamics/mnc-logistics-report">wildlife-dynamics/mnc-logistics-report</a> on GitHub</p>
+  </footer>
 </body>
 </html>
