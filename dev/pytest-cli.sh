@@ -10,6 +10,7 @@ skip_setup=false
 local_mode=false
 run_all=false
 quiet=false
+mock_only=false
 test_case=""
 
 # Check for flags
@@ -32,6 +33,10 @@ while [[ $# -gt 0 ]]; do
             quiet=true
             shift
             ;;
+        --mock-only)
+            mock_only=true
+            shift
+            ;;
         --case)
             test_case="$2"
             shift 2
@@ -44,7 +49,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [ -z "$workflow_name" ]; then
-    echo "Usage: $0 <workflow_name> <--all | --case test_case_name> [--skip-setup] [--local] [--quiet|-q]"
+    echo "Usage: $0 <workflow_name> <--all | --case test_case_name> [--skip-setup] [--local] [--quiet|-q] [--mock-only]"
     echo "Examples:"
     echo "  $0 download-events --case with-attachments    # Run single test case"
     echo "  $0 download-events --all                       # Run all test cases"
@@ -55,6 +60,8 @@ if [ -z "$workflow_name" ]; then
     echo "  --skip-setup    Skip pixi update and playwright-install steps"
     echo "  --local         Run commands directly without pixi (implies --skip-setup)"
     echo "  --quiet, -q     Minimal output: only show pass/fail and errors"
+    echo "  --mock-only     Skip live cases (mock_io: false), which need an EarthRanger connection;"
+    echo "                  CI runs with it"
     exit 1
 fi
 
@@ -135,6 +142,12 @@ run_single_test_case() {
     fi
     [ "$quiet" = false ] && echo "Mock IO mode: $use_mock_io"
 
+    if [ "$use_mock_io" != "true" ] && [ "$mock_only" = true ]; then
+        echo "- $test_case — skipped (live case; --mock-only)"
+        skipped_cases+=("$test_case")
+        return 0
+    fi
+
     # Create temporary results directory (cross-platform compatible)
     # Use RUNNER_TEMP if available (GitHub Actions), otherwise fall back to /tmp
     temp_base="${RUNNER_TEMP:-/tmp}"
@@ -146,6 +159,25 @@ run_single_test_case() {
 
     # Export ECOSCOPE_WORKFLOWS_RESULTS for workflow to use
     export ECOSCOPE_WORKFLOWS_RESULTS="file://${results_dir}"
+
+    # Mock IO: serve the synthetic logistics events built by dev/fixtures/build_mock_fixtures.py
+    # instead of the platform's built-in examples, which have no balloon or airstrip events. Both
+    # EarthRanger steps get the same file: the events with their details already given field
+    # titles, which is what process_events_details would return.
+    unset WT_TASK_MOCK_IO__ECOSCOPE_PLATFORM_TASKS_IO_GET_EVENTS
+    unset WT_TASK_MOCK_IO__ECOSCOPE_PLATFORM_TASKS_IO_PROCESS_EVENTS_DETAILS
+    if [ "$use_mock_io" = "true" ]; then
+        mock_events="${repo_root}/dev/mock-io/logistics-events.example-return.parquet"
+        if [ ! -f "$mock_events" ]; then
+            echo "✗ $test_case — mock data missing: $mock_events (build it with dev/fixtures/build_mock_fixtures.py)"
+            return 1
+        fi
+        if command -v cygpath > /dev/null 2>&1; then
+            mock_events=$(cygpath -m "$mock_events")
+        fi
+        export WT_TASK_MOCK_IO__ECOSCOPE_PLATFORM_TASKS_IO_GET_EVENTS="$mock_events"
+        export WT_TASK_MOCK_IO__ECOSCOPE_PLATFORM_TASKS_IO_PROCESS_EVENTS_DETAILS="$mock_events"
+    fi
 
     # Extract params for this test case
     params_file="${results_dir}/params.yaml"
@@ -241,11 +273,14 @@ if [ "$run_all" = true ]; then
     # Track results
     declare -a failed_cases
     declare -a passed_cases
+    declare -a skipped_cases
 
     # Loop through each test case
     for test_case in "${test_cases[@]}"; do
         if run_single_test_case "$test_case"; then
-            passed_cases+=("$test_case")
+            if [[ " ${skipped_cases[*]} " != *" $test_case "* ]]; then
+                passed_cases+=("$test_case")
+            fi
         else
             failed_cases+=("$test_case")
             # Continue to next test case instead of exiting (don't let set -e stop us)
@@ -261,11 +296,20 @@ if [ "$run_all" = true ]; then
     echo "Total: ${#test_cases[@]}"
     echo "Passed: ${#passed_cases[@]}"
     echo "Failed: ${#failed_cases[@]}"
+    echo "Skipped: ${#skipped_cases[@]}"
     echo ""
 
     if [ ${#passed_cases[@]} -gt 0 ]; then
         echo "✓ Passed test cases:"
         for case in "${passed_cases[@]}"; do
+            echo "  - $case"
+        done
+        echo ""
+    fi
+
+    if [ ${#skipped_cases[@]} -gt 0 ]; then
+        echo "- Skipped live test cases (--mock-only):"
+        for case in "${skipped_cases[@]}"; do
             echo "  - $case"
         done
         echo ""

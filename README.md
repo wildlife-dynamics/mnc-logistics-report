@@ -1,126 +1,144 @@
-# MNC Logistics Report — User Guide
+# MNC Logistics Report
 
-This guide walks you through configuring and running the MNC Logistics Report workflow, which processes balloon landing, airstrip operations, airstrip maintenance, and airline complaint events from EarthRanger to produce tabular CSV reports and an interactive dashboard.
+![Airstrip clients over time (made-up test data)](resources/thumbnail.png)
 
----
+*Airstrip clients arriving and departing each week at eight made-up camps, July to September 2026:
+the workflow's mock test case. Every image in this repository is made from that
+synthetic data, not from Mara North Conservancy's events.*
 
-## Overview
+Airstrip clients, balloon landings and airstrip maintenance at Mara North Conservancy, from the
+events recorded in EarthRanger. It totals the clients arriving and departing through the airstrip
+for each camp and lodge, lists balloon landings with their passengers, logs airstrip maintenance,
+and draws a chart over time and a chart per camp or lodge for each.
 
-The workflow delivers, for each run:
+Documentation: **[wildlife-dynamics.github.io/mnc-logistics-report](https://wildlife-dynamics.github.io/mnc-logistics-report/)**
+(User Guide and Troubleshooting).
 
-- **balloon_landing_summary_table.csv** — passenger records grouped by balloon company and lodge
-- **airstrip_operations_summary_table.csv** — total client counts per camp/lodge pivoted by arrival and departure direction
-- **airstrip_maintenance_summary_table.csv** — dated log of airstrip maintenance activities
-- **A logistics dashboard** with an interactive, sortable/filterable table widget for each of the three summary tables above
+## What it produces
 
----
+The dashboard has a section per event type, each a table and its charts:
 
-## Prerequisites
+| Section | Table | Charts |
+|---|---|---|
+| Airstrip operations | **Airstrip Client Totals**: per camp or lodge, clients who arrived, departed, and the total, with a Total row | **Airstrip Clients Over Time** (arrivals and departures per period) and **Airstrip Clients by Camp or Lodge** (stacked bars) |
+| Balloon landings | **Balloon Landings**: one row per landing with date, balloon company, where the clients are staying and passengers | **Balloon Passengers Over Time** (stacked by company) and **Balloon Passengers by Lodge** |
+| Airstrip maintenance | **Airstrip Maintenance Log**: one row per event with date and maintenance type | **Airstrip Maintenance Over Time** (stacked by type) |
 
-Before running the workflow, ensure you have:
+The charts over time group the events by the period on the form. **Auto**, the default, picks it
+from the span the events cover, first to last, within the time range: up to 2 months by day, up to
+6 months by week, up to 5 years by month, longer by year. A six-year time range on data that starts
+last September is charted by month, not by year. Or choose day, week, month, quarter or year. The dates along each chart's bottom
+are spaced so there are never more than 16. Dates are counted in the time zone chosen on the form (Africa/Nairobi
+for Mara North).
 
-- Access to an **EarthRanger** instance with `balloon_landing`, `airstrip_operations`, `airstrip_maintenance`, and `airline_complaint` events recorded for the analysis period
+**Downloads.** Each table has a download button in its widget, and the dashboard's Files list
+offers every table as a CSV (starting with the camp or lodge, or the date) and every chart as a PNG
+(2560 × 1440):
 
----
+| File | Contents |
+|---|---|
+| `airstrip_client_totals.csv` | Airstrip Client Totals |
+| `balloon_landings.csv` | Balloon Landings |
+| `airstrip_maintenance_log.csv` | Airstrip Maintenance Log |
+| `airstrip_clients_over_time.png` | Airstrip Clients Over Time |
+| `airstrip_clients_by_camp.png` | Airstrip Clients by Camp or Lodge |
+| `balloon_passengers_over_time.png` | Balloon Passengers Over Time |
+| `balloon_passengers_by_lodge.png` | Balloon Passengers by Lodge |
+| `airstrip_maintenance_over_time.png` | Airstrip Maintenance Over Time |
 
-## Step-by-Step Configuration
+The results folder (`ECOSCOPE_WORKFLOWS_RESULTS`) also holds each chart as interactive HTML. An
+event type with no events in the period leaves its section empty and its files out of the list;
+the rest of the report still runs.
 
-### Step 1 — Add the Workflow Template
+![The dashboard's charts (made-up test data)](resources/preview-overview.png)
 
-In the workflow runner, go to **Workflow Templates** and click **Add Workflow Template**. Paste the GitHub repository URL into the **Github Link** field:
+## Requirements
 
+- An EarthRanger data source for Mara North Conservancy, with read access to events.
+- Events of the types `airstrip_operations`, `balloon_landing` and `airstrip_maintenance`. The
+  types are fixed in the workflow; they are not on the form.
+
+## Quick start
+
+1. In Ecoscope, add this repository as a workflow template:
+   `https://github.com/wildlife-dynamics/mnc-logistics-report.git`
+2. Open **MNC Logistics Report** and fill in the form:
+
+   | Card | Field | What to enter |
+   |---|---|---|
+   | Workflow Details | Workflow Name *(required)* | A name for this run, e.g. `Logistics, October 2026` |
+   | | Workflow Description | Optional notes |
+   | Time Range | Since, Until *(required)* | The first and last day to report on |
+   | | Timezone | Africa/Nairobi. Dates are counted in this time zone; left empty, in UTC |
+   | | Time Format *(advanced)* | How dates are written in the dashboard header. Leave the default |
+   | Connect to EarthRanger | Data Source *(required)* | Your Mara North EarthRanger data source |
+   | Time Period for Charts | Time Frequency | Auto (default: from the span of the events), or Day, Week, Month, Quarter or Year |
+
+3. Click **Submit**. A three-month report takes a few minutes; most of it is fetching the events
+   and turning the charts into PNGs.
+
+The [User Guide](https://wildlife-dynamics.github.io/mnc-logistics-report/user-guide.html) has each
+step in detail and explains every table and chart.
+
+## How the numbers are worked out
+
+1. Fetch every `airstrip_operations`, `balloon_landing` and `airstrip_maintenance` event in the
+   time range, in any state, with or without a location.
+2. Show each event's details with the field titles and choice names of its EarthRanger form
+   (`process_events_details`), all three types in one step.
+3. Convert each event's time to the time zone chosen on the form and take its date. The event's
+   time (when it was recorded) is used, not the *Date & Time* typed on the airstrip form, which is
+   often entered later or in the wrong time zone.
+4. Split the events by type. Choice fields come from EarthRanger as one-item lists
+   (`["Arrival"]`) and are unpacked to their value.
+5. **Airstrip operations:** `Number of clients` as a whole number (missing or unreadable counts as
+   0), then summed per camp or lodge and direction, with totals (`crosstab_summary`). An event with
+   no arrival or departure chosen is left out.
+6. **Balloon landings:** one row per landing, sorted by date; an empty *Where are clients
+   staying?* becomes `Not recorded`. Passengers are whole numbers; a landing with no count stays
+   blank rather than 0.
+7. **Airstrip maintenance:** one row per event, sorted by date; counted per period on the chart.
+8. **Time Frequency** (`resolve_time_frequency`): Auto picks the period from the span of the
+   events within the time range (`time_range_from_data`); the tick spacing (`resolve_tick_frequency`) and core's interval for the maintenance chart
+   (`time_interval_from_frequency`) follow from it.
+
+## Development
+
+The workflow package (`ecoscope-workflows-logistics-report-workflow/`) is generated from
+[`spec.yaml`](spec.yaml). After editing the spec, recompile and commit the result:
+
+```bash
+pixi run --manifest-path pixi.toml --locked bash -c "./dev/recompile.sh --update"
 ```
-https://github.com/wildlife-dynamics/mnc_logistics_report.git
+
+It runs on `ecoscope-platform` 2.52.0 and `ecoscope-workflows-ext-custom` 0.4.2 (time-series and
+bar charts, the Auto time frequency, colours, the cross-tab and the PNG export). `pydeck` is listed in the spec only so that
+ext-custom's copy comes from conda-forge.
+
+### Test cases
+
+[`test-cases.yaml`](test-cases.yaml) has three:
+
+- **`mock`**: offline, no EarthRanger. It replays made-up events from `dev/mock-io/`, written by
+  [`dev/fixtures/build_mock_fixtures.py`](dev/fixtures/build_mock_fixtures.py) (seeded; eight
+  camps, two balloon companies, July to September 2026), charts by Auto (a quarter: by week).
+- **`mock-utc`**: the same events with no time zone (UTC dates) and charts by month.
+- **`mnc-live`**: the real events, through a data source named `mnc`. For checks on your own
+  machine only.
+
+CI runs the two mock cases on Linux, macOS and Windows.
+
+```bash
+./dev/pytest-cli.sh logistics_report --all --mock-only
+# rebuild the made-up events
+pixi run --manifest-path ecoscope-workflows-logistics-report-workflow/pixi.toml \
+    python dev/fixtures/build_mock_fixtures.py
 ```
 
-Then click **Add Template**.
+The thumbnail (`resources/thumbnail.png`), the catalog preview images (`resources/preview-*.png`,
+listed under `metadata.preview_images` in the spec) and the screenshots in `docs/assets/` are
+outputs of the `mock` case.
 
----
+## License
 
-### Step 2 — Configure the EarthRanger Connection
-
-Navigate to **Data Sources** and click **Connect**, then select **EarthRanger**. Fill in the connection form:
-
-| Field | Description |
-|-------|-------------|
-| Data Source Name | A label to identify this connection (e.g. `Mara North Conservancy`) |
-| EarthRanger URL | Your instance URL (e.g. `your-site.pamdas.org`) |
-| EarthRanger Username | Your EarthRanger username |
-| EarthRanger Password | Your EarthRanger password |
-
-> Credentials are not validated at setup time. Any authentication errors will appear when the workflow runs.
-
-Click **Connect** to save.
-
----
-
-### Step 3 — Select the Workflow
-
-After the template is added, it appears in the **Workflow Templates** list as **logistics_report**. Click the card to open the workflow configuration form.
-
----
-
-### Step 4 — Configure Workflow Details, Time Range, and EarthRanger Connection
-
-The configuration form has three sections on a single page.
-
-**Set Workflow Details**
-
-| Field | Description |
-|-------|-------------|
-| Workflow Name | A short name to identify this run |
-| Workflow Description | Optional notes (e.g. reporting month or site) |
-
-**Time Range**
-
-| Field | Description |
-|-------|-------------|
-| Timezone | Select the local timezone (e.g. `Africa/Nairobi UTC+03:00`) |
-| Since | Start date and time — all logistics events from this point are fetched |
-| Until | End date and time of the analysis window |
-
-**Connect to EarthRanger**
-
-Select the EarthRanger data source configured in Step 2 from the **Data Source** dropdown (e.g. `Mara North Conservancy`).
-
-Once all three sections are filled, click **Submit**.
-
----
-
-## Running the Workflow
-
-Once submitted, the runner will:
-
-1. Fetch `balloon_landing`, `airstrip_operations`, `airstrip_maintenance`, and `airline_complaint` events for the analysis period from EarthRanger as point geometries; extract the date from each event's timestamp; add a temporal index.
-2. Filter `balloon_landing` events; process and flatten event details (mapping field IDs to display titles); drop the `event_details__` prefix; retain and rename relevant columns (`balloon_company`, `where_are_clients_staying`, `no_of_passengers`); clean bracket characters; rename columns to display-friendly headers (`Date`, `Balloon Company`, `Where Are Clients Staying`, `No Of Passengers`); save as `balloon_landing_summary_table.csv` and render as the **Balloon Landing Summary** dashboard widget.
-3. Filter `airstrip_operations` events; process and flatten event details; drop the `event_details__` prefix; rename columns (`airline`, `arrival_departure`, `attendant`, `camp_lodge`, `no_of_clients`); clean bracket characters; convert client counts to integer; compute totals per camp/lodge by direction; pivot by arrival/departure; convert pivoted values to integer; rename columns to display-friendly headers (`Camp Lodge`, `Arrival`, `Departure`); save as `airstrip_operations_summary_table.csv` and render as the **Airstrip Operations Summary** dashboard widget.
-4. Filter `airstrip_maintenance` events; process and flatten event details; drop the `event_details__` prefix; retain date and maintenance type columns; rename columns to display-friendly headers (`Date`, `Maintenance Type`); save as `airstrip_maintenance_summary_table.csv` and render as the **Airstrip Maintenance Summary** dashboard widget.
-5. Filter `airline_complaint` events; process and flatten event details; drop the `event_details__` prefix. This branch is not yet published to a summary table or dashboard widget.
-6. Assemble the **MNC Logistics Dashboard**, combining workflow details, time range, groupers, and the three table widgets above.
-7. Save all outputs to the directory specified by `ECOSCOPE_WORKFLOWS_RESULTS`.
-
-> Steps are automatically skipped if their input data is empty or an upstream step was skipped, so a run with no events of a given type will simply omit that branch's output rather than failing.
-
----
-
-## Output Files
-
-All outputs are written to `$ECOSCOPE_WORKFLOWS_RESULTS/`.
-
-| File | Description |
-|------|-------------|
-| `balloon_landing_summary_table.csv` | Passenger records by balloon company and lodge (columns: `Date`, `Balloon Company`, `Where Are Clients Staying`, `No Of Passengers`) |
-| `airstrip_operations_summary_table.csv` | Total clients per camp/lodge pivoted by arrival and departure (columns: `Camp Lodge`, `Arrival`, `Departure`) |
-| `airstrip_maintenance_summary_table.csv` | Dated log of airstrip maintenance activity types (columns: `Date`, `Maintenance Type`) |
-
-## Dashboard
-
-The workflow run also produces the **MNC Logistics Dashboard**, viewable in the workflow runner, with one interactive table widget per summary table:
-
-| Widget | Source table |
-|--------|--------------|
-| Balloon Landing Summary | `balloon_landing_summary_table.csv` |
-| Airstrip Operations Summary | `airstrip_operations_summary_table.csv` |
-| Airstrip Maintenance Summary | `airstrip_maintenance_summary_table.csv` |
-
-Each widget is sortable and filterable in place; downloading directly from the widget is disabled — use the corresponding CSV output file for that.
+[BSD 3-Clause](LICENSE)

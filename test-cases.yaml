@@ -1,24 +1,76 @@
-all-grouper:
-  name: All Grouper
-  description: A demonstration of a workflow with no grouping.
+# Test cases for dev/pytest-cli.sh.
+#
+# mock: offline, no EarthRanger. The events are made-up airstrip operations, balloon landings and
+# airstrip maintenance from dev/mock-io/, written by dev/fixtures/build_mock_fixtures.py
+# (1 July to 30 September 2026), charts by Auto (a quarter: by week).
+# mock-utc: the same data with the time zone left empty (days in UTC) and charts by month.
+# CI runs the mock cases only (--mock-only).
+#
+# mnc-live: the real events, through an EarthRanger connection named "mnc". It reads Mara North
+# Conservancy's data, so it is for checks on your own machine only; it is never run in CI and its
+# outputs never go into the docs, thumbnail or previews.
+mock:
+  name: Mock data
+  description: >-
+    Offline run on made-up airstrip, balloon and maintenance events (dev/mock-io), July to
+    September 2026, charts by Auto (a quarter: by week).
+  mock_io: true
   params:
     workflow_details:
-      description: custom
-      name: custom
-    groupers:
-      groupers: []
+      name: MNC logistics report, synthetic data
+      description: Made-up logistics events, July to September 2026
+    time_range:
+      since: '2026-07-01T00:00:00+03:00'
+      until: '2026-09-30T23:59:59+03:00'
+      timezone:
+        label: Africa/Nairobi (UTC+03:00)
+        tzCode: Africa/Nairobi
+        name: (UTC+03:00) Nairobi
+        utc: +03:00
+    time_frequency:
+      time_frequency: Auto
+    er_client_name:
+      data_source:
+        name: mock
+
+mock-utc:
+  name: Mock data, no time zone, by month
+  description: >-
+    The same made-up events with the time zone left empty, as on a new form (days are counted in
+    UTC), and the charts by month.
+  mock_io: true
+  params:
+    workflow_details:
+      name: MNC logistics report, synthetic data (UTC days)
+      description: ''
+    time_range:
+      since: '2026-07-01T00:00:00Z'
+      until: '2026-09-30T23:59:59Z'
+    time_frequency:
+      time_frequency: Month
+    er_client_name:
+      data_source:
+        name: mock
+
+mnc-live:
+  name: Mara North (live)
+  description: >-
+    Live run against Mara North Conservancy's EarthRanger site. Local checks only.
+  mock_io: false
+  params:
+    workflow_details:
+      name: MNC logistics report
+      description: ''
+    time_range:
+      since: '2026-10-01T00:00:00+03:00'
+      until: '2026-12-21T23:59:59+03:00'
+      timezone:
+        label: Africa/Nairobi (UTC+03:00)
+        tzCode: Africa/Nairobi
+        name: (UTC+03:00) Nairobi
+        utc: +03:00
+    time_frequency:
+      time_frequency: Auto
     er_client_name:
       data_source:
         name: mnc
-    configure_base_maps:
-      base_maps:
-        - url: >-
-            https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}
-          opacity: 1
-          max_zoom: 20
-    time_range:
-      since: '2025-10-30T21:00:00.000Z'
-      until: '2025-12-31T21:00:00.000Z'
-
-
-

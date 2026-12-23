@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide — MNC Logistics Report</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">MNC Logistics Report</a>
+      <nav>
+        <a href="index.html">Overview</a>
+        <a href="user-guide.html" class="active">User Guide</a>
+        <a href="troubleshooting.html">Troubleshooting</a>
+        <a href="https://github.com/wildlife-dynamics/mnc-logistics-report">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>User Guide</h1>
+    <p class="lede">How to add the MNC Logistics Report to Ecoscope, fill in its form, run it, and read and download what it produces.</p>
+
+    <h2 id="need">What you need</h2>
+    <ul>
+      <li>An <strong>EarthRanger data source</strong> for Mara North Conservancy in Ecoscope, with an account that can read events.</li>
+      <li>Events recorded with the EarthRanger forms <strong>Airstrip Operations</strong>, <strong>Balloon Landing</strong> and <strong>Airstrip Maintenance</strong>. The workflow always reads these three event types; they are not a choice on the form.</li>
+    </ul>
+
+    <h2 id="load">1. Add the workflow</h2>
+    <p>In Ecoscope, go to <strong>Workflow Templates</strong>, click <strong>Add Workflow Template</strong>, paste this repository's address into <strong>Github Link</strong> and click <strong>Add Template</strong>:</p>
+    <pre><code>https://github.com/wildlife-dynamics/mnc-logistics-report.git</code></pre>
+    <p>The template appears in the list as <strong>MNC Logistics Report</strong>. Click its card to open the form.</p>
+
+    <h3 id="connection">If you have no EarthRanger data source yet</h3>
+    <p>Go to <strong>Data Sources</strong>, click <strong>Connect</strong> and choose <strong>EarthRanger</strong>:</p>
+    <table>
+      <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+      <tbody>
+        <tr><td>Data Source Name</td><td>A name you will recognise, e.g. <code>Mara North Conservancy</code></td></tr>
+        <tr><td>EarthRanger URL</td><td>The site's address, e.g. <code>your-site.pamdas.org</code></td></tr>
+        <tr><td>EarthRanger Username</td><td>Your EarthRanger username</td></tr>
+        <tr><td>EarthRanger Password</td><td>Your EarthRanger password</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The username and password are not checked when you save them. A wrong password shows up as an error when the workflow runs.</p>
+
+    <h2 id="configure">2. Fill in the form</h2>
+    <p>The form has four cards. Fields marked <em>required</em> must be filled in; <em>advanced</em> fields are hidden until you open the card's advanced settings.</p>
+
+    <h3 id="workflow-details">Workflow Details</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Workflow Name <em>(required)</em></td><td>A name for this run, shown at the top of the dashboard, e.g. <code>Logistics, October 2026</code>.</td><td>&mdash;</td></tr>
+        <tr><td>Workflow Description</td><td>Optional notes, shown under the name.</td><td>empty</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="time-range">Time Range</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Since <em>(required)</em></td><td>The start of the period to report on. Events from this moment on are fetched.</td><td>&mdash;</td></tr>
+        <tr><td>Until <em>(required)</em></td><td>The end of the period.</td><td>&mdash;</td></tr>
+        <tr><td>Timezone</td><td>Choose <code>Africa/Nairobi</code>. Dates in the tables and the days, weeks and months on the charts are counted in this time zone. Left empty, they are counted in UTC (03:00 to 03:00 Nairobi time).</td><td>empty (UTC)</td></tr>
+        <tr><td>Time Format <em>(advanced)</em></td><td>How the time range is written in the dashboard header.</td><td><code>%d %b %Y %H:%M:%S</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="connect-er">Connect to EarthRanger</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Data Source <em>(required)</em></td><td>Your Mara North EarthRanger data source, from the list of the data sources you have set up.</td><td>&mdash;</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="time-period">Time Period for Charts</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Time Frequency</td><td>How the charts over time group the events. <code>Auto</code> picks from the span the events cover, from the first to the last within the time range: up to 2 months by day, up to 6 months by week, up to 5 years by month, longer by year. Or choose <code>Day</code>, <code>Week</code>, <code>Month</code>, <code>Quarter</code> or <code>Year</code> to use that whatever the time range. A six-year time range on data that starts last September is charted by month under Auto, not by year. All three charts over time follow it, and the dates along their bottom are spaced so there are never more than 16.</td><td><code>Auto</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="run">3. Run it</h2>
+    <p>Click <strong>Submit</strong>. The workflow then:</p>
+    <ol>
+      <li>Fetches every Airstrip Operations, Balloon Landing and Airstrip Maintenance event in the time range, in any state (new, active or resolved).</li>
+      <li>Reads each event's form with the field names and choices as they appear in EarthRanger (for example <em>Camp/Lodge</em>: <em>Karen Blixen</em>).</li>
+      <li>Converts each event's time to the time zone chosen on the form and takes its date. The date is when the event was recorded, which is when the flight or landing happened.</li>
+      <li>Airstrip operations: adds up the <strong>Number of clients</strong> per camp or lodge, separately for arrivals and departures. A missing or unreadable client count counts as 0; an event with no arrival or departure chosen is left out of the totals and the charts.</li>
+      <li>Balloon landings: lists each landing with its balloon company, where the clients are staying and the number of passengers. A landing where the lodge was left empty is shown as <em>Not recorded</em>; one with no passenger count has an empty Passengers cell, not 0.</li>
+      <li>Airstrip maintenance: lists each event with its maintenance type.</li>
+      <li>Saves each table as a CSV, draws the five charts, saves each as HTML and PNG, and builds the dashboard.</li>
+    </ol>
+    <p>A three-month report takes a few minutes. Most of the time goes to fetching the events and turning the charts into PNGs.</p>
+
+    <h2 id="results">4. Read the results</h2>
+    <p>The dashboard has three sections, one per event type, each across the full width: the chart over time first, then the table, then (for airstrip and balloons) the chart by camp or lodge.</p>
+
+    <h3 id="airstrip">Airstrip</h3>
+    <figure>
+      <img src="assets/airstrip-totals.png" alt="Airstrip Client Totals table: one row per camp or lodge with arrivals, departures and total, and a Total row at the bottom" />
+      <figcaption>Airstrip Client Totals, from the workflow's test data: made-up camps, July to September 2026.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Airstrip Client Totals</td><td>One row per camp or lodge: <strong>Arrivals</strong> and <strong>Departures</strong> (clients flying in and out for that camp in the period) and <strong>Total</strong>. The last row, <em>Total</em>, adds up every camp.</td></tr>
+        <tr><td>Airstrip Clients Over Time</td><td>Clients arriving and departing per period (the <em>Time Frequency</em> on the form), a line each. Hover over a period to read both numbers.</td></tr>
+        <tr><td>Airstrip Clients by Camp or Lodge</td><td>One bar per camp or lodge, arrivals and departures stacked, so the length of the bar is the camp's total.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="balloons">Balloon landings</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Balloon Landings</td><td>One row per landing, oldest first: <strong>Date</strong>, <strong>Balloon Company</strong>, <strong>Clients Staying At</strong> and <strong>Passengers</strong>.</td></tr>
+        <tr><td>Balloon Passengers Over Time</td><td>Passengers per period, one coloured area per balloon company stacked on top of each other: the top edge is the total. A period with no landings shows as 0.</td></tr>
+        <tr><td>Balloon Passengers by Lodge</td><td>Passengers per lodge, coloured by balloon company. Landings with no lodge recorded have their own bar, <em>Not recorded</em>.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="maintenance">Airstrip maintenance</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Airstrip Maintenance Log</td><td>One row per maintenance event, oldest first: <strong>Date</strong> and <strong>Maintenance Type</strong>.</td></tr>
+        <tr><td>Airstrip Maintenance Over Time</td><td>The number of maintenance events per period (the <em>Time Frequency</em>), a bar per period with the types stacked.</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <img src="assets/dashboard-overview.png" alt="Airstrip clients over time, airstrip clients by camp or lodge, balloon passengers over time and airstrip maintenance over time" />
+      <figcaption>Four of the charts, from the workflow's test data.</figcaption>
+    </figure>
+
+    <p>Every chart has a legend: click an entry to hide or show it. Every table can be sorted by clicking a column heading and filtered from the heading's menu.</p>
+
+    <h2 id="downloads">5. Download the tables and charts</h2>
+    <p>There are two ways to take the results away:</p>
+    <ul>
+      <li><strong>From a table:</strong> each of the three tables has a download button in its widget, which saves the table as a CSV.</li>
+      <li><strong>From the Files list:</strong> the dashboard lists every table as a CSV and every chart as a PNG image. Click a file to download it.</li>
+    </ul>
+    <table>
+      <thead><tr><th>File</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td><code>airstrip_client_totals.csv</code></td><td>Airstrip Client Totals: <code>Camp or lodge</code>, <code>Arrivals</code>, <code>Departures</code>, <code>Total</code>, with the Total row last</td></tr>
+        <tr><td><code>balloon_landings.csv</code></td><td>Balloon Landings: <code>Date</code>, <code>Balloon company</code>, <code>Clients staying at</code>, <code>Passengers</code></td></tr>
+        <tr><td><code>airstrip_maintenance_log.csv</code></td><td>Airstrip Maintenance Log: <code>Date</code>, <code>Maintenance type</code></td></tr>
+        <tr><td><code>airstrip_clients_over_time.png</code></td><td>Airstrip Clients Over Time chart</td></tr>
+        <tr><td><code>airstrip_clients_by_camp.png</code></td><td>Airstrip Clients by Camp or Lodge chart</td></tr>
+        <tr><td><code>balloon_passengers_over_time.png</code></td><td>Balloon Passengers Over Time chart</td></tr>
+        <tr><td><code>balloon_passengers_by_lodge.png</code></td><td>Balloon Passengers by Lodge chart</td></tr>
+        <tr><td><code>airstrip_maintenance_over_time.png</code></td><td>Airstrip Maintenance Over Time chart</td></tr>
+      </tbody>
+    </table>
+    <p>The PNGs are 2560 &times; 1440 images for reports and slides. The run's results folder also has each chart as an interactive HTML file (same name, <code>.html</code>). If an event type has no events in the period, its files are left out of the list.</p>
+
+    <h2 id="problems">6. If something goes wrong</h2>
+    <p>See <a href="troubleshooting.html">Troubleshooting</a> for empty sections, totals that don't match and failed runs.</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>MNC Logistics Report &middot; <a href="https://github.com/wildlife-dynamics/mnc-logistics-report">wildlife-dynamics/mnc-logistics-report</a> on GitHub</p>
+  </footer>
+</body>
+</html>

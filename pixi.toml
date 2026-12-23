@@ -1,14 +1,11 @@
 [workspace]
-platforms = ['linux-64', 'osx-arm64', 'osx-64', 'win-64']
-
 name = "mnc-logistics-report"
-channels = [
-  'https://repo.prefix.dev/ecoscope-workflows/',
-  'https://repo.prefix.dev/ecoscope-workflows-custom/',
-  'conda-forge',
-]
+channels = ["https://repo.prefix.dev/ecoscope-workflows/", "https://repo.prefix.dev/ecoscope-workflows-custom/", "conda-forge"]
+platforms = ["linux-64", "osx-arm64", "osx-64", "win-64"]
 
 [dependencies]
-wt-compiler = ">=0.8.2, <0.9"
+wt-compiler = "==0.14.0"
 graphviz = "*"
 go-yq = "*"
+ruff = "<0.17"
+python = "<3.15"

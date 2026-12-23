@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Troubleshooting — MNC Logistics Report</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">MNC Logistics Report</a>
+      <nav>
+        <a href="index.html">Overview</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="troubleshooting.html" class="active">Troubleshooting</a>
+        <a href="https://github.com/wildlife-dynamics/mnc-logistics-report">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Troubleshooting</h1>
+    <p class="lede">Problems you may meet when running or changing the MNC Logistics Report, and what to do about each. If yours is not here, open an issue on <a href="https://github.com/wildlife-dynamics/mnc-logistics-report/issues">GitHub</a>.</p>
+
+    <h2>Running the workflow</h2>
+
+    <div class="error-block">
+      <p class="symptom">The run fails with an EarthRanger error, or times out</p>
+      <p>Check the data source's address, username and password (see <a href="user-guide.html#connection">the User Guide</a>), and that you can sign in to the same EarthRanger site in a browser with them. Passwords are not checked when a data source is saved, so a wrong one only shows up when a workflow runs.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">The balloon or maintenance section is empty</p>
+      <p>No events of that type were recorded in the time range. Each event type is handled on its own: a type with no events leaves its table and charts empty and its files out of the Files list, and the rest of the report runs as usual. Balloon landings and airstrip maintenance are recorded far less often than airstrip operations, so a short period often has none.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">Every section is empty</p>
+      <p>There are no Airstrip Operations, Balloon Landing or Airstrip Maintenance events in the time range for this data source. Check that the data source is Mara North's and that the events were recorded (and synced from the mobile app) in that period.</p>
+    </div>
+
+    <h2>Reading the results</h2>
+
+    <div class="error-block">
+      <p class="symptom">Airstrip totals don't match another count</p>
+      <p>Check three things. The <strong>Timezone</strong> on the form: dates are counted in the chosen time zone, and left empty, in UTC. The <strong>period</strong>: events are included by the time they were recorded, which can differ from the <em>Date &amp; Time</em> typed on the form. And <strong>duplicates</strong>: an event saved twice from the mobile app is counted twice. Look for pairs with the same day, aircraft, direction, camp and number of clients in EarthRanger.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A flight's clients are missing from the totals</p>
+      <p>The event has no <em>Arrival or departure</em> chosen, so it cannot be counted as either; it is left out of the table and the charts. Edit the event in EarthRanger to choose one.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A camp shows fewer clients than expected</p>
+      <p>A missing or unreadable <em>Number of clients</em> counts as 0. Decimal entries, such as 0.4 typed for 4, are rounded down. Correct the event in EarthRanger and run the report again.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">Balloon landings show "Not recorded" for the lodge</p>
+      <p><em>Where are clients staying?</em> was left empty on those landings. They still count towards the passengers.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A line on a chart over time is flat or has gaps</p>
+      <p>The airstrip line has a gap where no airstrip events were recorded in a period. Choose a longer <strong>Time Frequency</strong> (for example Week instead of Day) for a smoother line; <code>Auto</code> already picks Day only when the events span two months or less. The balloon chart shows periods with no landings as 0.</p>
+    </div>
+
+    <h2>Changing the workflow</h2>
+    <p>These apply when you edit <code>spec.yaml</code> or <code>test-cases.yaml</code> and open a pull request.</p>
+
+    <div class="error-block">
+      <p class="symptom"><code>Generated files differ from committed files</code></p>
+      <p>The generated package is out of step with <code>spec.yaml</code>. Recompile and commit the result:</p>
+      <pre><code>pixi run --manifest-path pixi.toml --locked bash -c "./dev/recompile.sh --update"</code></pre>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom"><code>VERSION.yaml (...) must be greater than main branch (...)</code></p>
+      <p>Raise the version in <code>ecoscope-workflows-logistics-report-workflow/VERSION.yaml</code> above the one on <code>main</code>. <code>--update</code> raises it on every compile; check it before committing so one change is one version.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom"><code>lock file not up-to-date with the workspace</code></p>
+      <p>CI runs pixi 0.80. A newer pixi rewrites <code>pixi.lock</code> in a way 0.80 rejects. Lock with the same version:</p>
+      <pre><code>pixi exec --spec "pixi==0.80.0" -- pixi lock --manifest-path pixi.toml</code></pre>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">The <code>mock</code> case fails with "mock data missing"</p>
+      <p>The made-up events are read from <code>dev/mock-io/</code>. Rebuild them:</p>
+      <pre><code>pixi run --manifest-path ecoscope-workflows-logistics-report-workflow/pixi.toml \
+    python dev/fixtures/build_mock_fixtures.py</code></pre>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A case passes locally but CI skips it</p>
+      <p>CI runs the mock cases only (<code>--mock-only</code>), on Linux, macOS and Windows; it holds no EarthRanger credentials. The <code>mnc-live</code> case reads Mara North's real events and is for checks on your own machine.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>MNC Logistics Report &middot; <a href="https://github.com/wildlife-dynamics/mnc-logistics-report">wildlife-dynamics/mnc-logistics-report</a> on GitHub</p>
+  </footer>
+</body>
+</html>

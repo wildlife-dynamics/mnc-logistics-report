@@ -18,10 +18,7 @@ from ecoscope.platform.tasks.skip import (
     any_dependency_skipped as any_dependency_skipped,
 )
 from ecoscope.platform.tasks.skip import any_is_empty_df as any_is_empty_df
-from ecoscope_workflows_ext_wwf_virunga.tasks.plot import (
-    select_time_frequency as select_time_frequency,
-)
-from ecoscope_workflows_ext_wwf_virunga.tasks.transformation import (
+from ecoscope_workflows_ext_custom.tasks.transformation import (
     set_color_palette as set_color_palette,
 )
 from wt_contracts import validate as _validate
@@ -34,42 +31,31 @@ get_events = create_func_magicmock(  # 🧪
     anchor="ecoscope.platform.tasks.io",  # 🧪
     func_name="get_events",  # 🧪
 )  # 🧪
-from ecoscope.platform.tasks.transformation import (
-    add_temporal_index as add_temporal_index,
+from ecoscope_workflows_ext_custom.tasks.config import (
+    resolve_tick_frequency as resolve_tick_frequency,
 )
-from ecoscope.platform.tasks.transformation import (
-    extract_column_as_type as extract_column_as_type,
+from ecoscope_workflows_ext_custom.tasks.config import (
+    resolve_time_frequency as resolve_time_frequency,
 )
-from ecoscope.platform.tasks.transformation import filter_df as filter_df
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-from ecoscope.platform.tasks.transformation import (
-    normalize_json_column as normalize_json_column,
+from ecoscope_workflows_ext_custom.tasks.config import (
+    time_interval_from_frequency as time_interval_from_frequency,
 )
-from ecoscope_workflows_ext_custom.tasks.transformation import (
-    drop_column_prefix as drop_column_prefix,
+from ecoscope_workflows_ext_custom.tasks.config import (
+    time_range_from_data as time_range_from_data,
 )
 
 process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
+    anchor="ecoscope.platform.tasks.io",  # 🧪
     func_name="process_events_details",  # 🧪
 )  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-
-process_events_details = create_func_magicmock(  # 🧪
-    anchor="ecoscope_workflows_ext_custom.tasks.io",  # 🧪
-    func_name="process_events_details",  # 🧪
-)  # 🧪
-from ecoscope.platform.tasks.analysis import summarize_df as summarize_df
+from ecoscope.platform.tasks.filter import (
+    get_timezone_from_time_range as get_timezone_from_time_range,
+)
 from ecoscope.platform.tasks.io import persist_df as persist_df
 from ecoscope.platform.tasks.io import persist_text as persist_text
+from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
 from ecoscope.platform.tasks.results import (
     create_plot_widget_single_view as create_plot_widget_single_view,
 )
@@ -77,30 +63,45 @@ from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
 from ecoscope.platform.tasks.results import draw_table as draw_table
+from ecoscope.platform.tasks.results import (
+    draw_time_series_bar_chart as draw_time_series_bar_chart,
+)
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.skip import never as never
 from ecoscope.platform.tasks.transformation import apply_color_map as apply_color_map
-from ecoscope.platform.tasks.transformation import map_columns as map_columns
-from ecoscope_workflows_ext_custom.tasks.transformation import (
-    pivot_dataframe as pivot_dataframe,
+from ecoscope.platform.tasks.transformation import (
+    convert_values_to_timezone as convert_values_to_timezone,
 )
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
+from ecoscope.platform.tasks.transformation import (
+    decompose_datetime as decompose_datetime,
+)
+from ecoscope.platform.tasks.transformation import (
+    drop_column_prefix as drop_column_prefix,
+)
+from ecoscope.platform.tasks.transformation import explode as explode
+from ecoscope.platform.tasks.transformation import fill_na as fill_na
+from ecoscope.platform.tasks.transformation import filter_df as filter_df
+from ecoscope.platform.tasks.transformation import map_columns as map_columns
+from ecoscope.platform.tasks.transformation import (
+    normalize_json_column as normalize_json_column,
+)
+from ecoscope.platform.tasks.transformation import sort_values as sort_values
+from ecoscope_workflows_ext_custom.tasks.io import html_to_png as html_to_png
+from ecoscope_workflows_ext_custom.tasks.results import (
+    draw_bar_chart_by_mode as draw_bar_chart_by_mode,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    draw_time_series_line_chart as draw_time_series_line_chart,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import apply_cmap as apply_cmap
+from ecoscope_workflows_ext_custom.tasks.transformation import (
     convert_columns_to_int as convert_columns_to_int,
 )
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    remove_brackets_from_column as remove_brackets_from_column,
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    crosstab_summary as crosstab_summary,
 )
-from ecoscope_workflows_ext_wwf_virunga.tasks.plot import (
-    draw_bar_chart as draw_bar_chart_1,
-)
-from ecoscope_workflows_ext_wwf_virunga.tasks.plot import (
-    draw_grouped_line_time_series_chart as draw_grouped_line_time_series_chart,
-)
-from ecoscope_workflows_ext_wwf_virunga.tasks.plot import (
-    draw_time_series_bar_chart as draw_time_series_bar_chart_1,
-)
-from ecoscope_workflows_ext_wwf_virunga.tasks.transformation import (
-    apply_cmap as apply_cmap,
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    set_index_column as set_index_column,
 )
 
 
@@ -115,7 +116,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -123,6 +123,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -132,7 +133,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -140,7 +140,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("time_range") or {}))
+        .with_tracing()
+        .partial(time_format="%d %b %Y %H:%M:%S", **(params.get("time_range") or {}))
         .call()
     )
 
@@ -149,7 +150,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -157,16 +157,16 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(groupers=[], **(params.get("groupers") or {}))
         .call()
     )
 
-    time_frequency = (
-        task(select_time_frequency)
+    er_client_name = (
+        task(set_er_connection)
         .validate()
-        .set_task_instance_id("time_frequency")
+        .set_task_instance_id("er_client_name")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -174,7 +174,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("time_frequency") or {}))
+        .with_tracing()
+        .partial(**(params.get("er_client_name") or {}))
         .call()
     )
 
@@ -183,7 +184,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("category_color_palette")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -191,6 +191,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             color_palette={
                 "type_": "custom",
@@ -205,37 +206,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                     "#7f7f7f",
                     "#bcbd22",
                     "#17becf",
-                    "#aec7e8",
-                    "#ffbb78",
-                    "#98df8a",
-                    "#ff9896",
-                    "#c5b0d5",
-                    "#c49c94",
-                    "#f7b6d2",
-                    "#c7c7c7",
-                    "#dbdb8d",
-                    "#9edae5",
                 ],
             },
             **(params.get("category_color_palette") or {}),
         )
-        .call()
-    )
-
-    er_client_name = (
-        task(set_er_connection)
-        .validate()
-        .set_task_instance_id("er_client_name")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(**(params.get("er_client_name") or {}))
         .call()
     )
 
@@ -244,7 +218,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("get_events_data")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -252,6 +225,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client_name,
             time_range=time_range,
@@ -271,26 +245,25 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "balloon_landing",
                 "airstrip_operations",
                 "airstrip_maintenance",
-                "airline_complaint",
             ],
-            raise_on_empty=True,
+            raise_on_empty=False,
             include_details=True,
             include_updates=False,
             include_related_events=False,
-            include_null_geometry=False,
+            include_null_geometry=True,
             include_display_values=False,
             force_point_geometry=True,
+            event_states=None,
             **(params.get("get_events_data") or {}),
         )
         .call()
     )
 
-    extract_event_date = (
-        task(extract_column_as_type)
+    events_time_range = (
+        task(time_range_from_data)
         .validate()
-        .set_task_instance_id("extract_event_date")
+        .set_task_instance_id("events_time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -298,70 +271,172 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
+        .partial(
+            time_range=time_range,
+            df=get_events_data,
+            time_col="time",
+            **(params.get("events_time_range") or {}),
+        )
+        .call()
+    )
+
+    time_frequency = (
+        task(resolve_time_frequency)
+        .validate()
+        .set_task_instance_id("time_frequency")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(time_range=events_time_range, **(params.get("time_frequency") or {}))
+        .call()
+    )
+
+    tick_frequency = (
+        task(resolve_tick_frequency)
+        .validate()
+        .set_task_instance_id("tick_frequency")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            time_range=events_time_range,
+            time_frequency=time_frequency,
+            max_ticks=16,
+            **(params.get("tick_frequency") or {}),
+        )
+        .call()
+    )
+
+    del events_time_range
+
+    maintenance_interval = (
+        task(time_interval_from_frequency)
+        .validate()
+        .set_task_instance_id("maintenance_interval")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            time_frequency=time_frequency, **(params.get("maintenance_interval") or {})
+        )
+        .call()
+    )
+
+    process_event_details = (
+        task(process_events_details)
+        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
+        .set_task_instance_id("process_event_details")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
         .partial(
             df=get_events_data,
-            column_name="time",
-            output_type="date",
-            output_column_name="date",
+            client=er_client_name,
+            map_to_titles=True,
+            ordered=True,
+            **(params.get("process_event_details") or {}),
+        )
+        .call()
+    )
+
+    del er_client_name, get_events_data
+
+    local_timezone = (
+        task(get_timezone_from_time_range)
+        .validate()
+        .set_task_instance_id("local_timezone")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(time_range=time_range, **(params.get("local_timezone") or {}))
+        .call()
+    )
+
+    local_event_time = (
+        task(convert_values_to_timezone)
+        .validate()
+        .set_task_instance_id("local_event_time")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=process_event_details,
+            timezone=local_timezone,
+            columns=["time"],
+            **(params.get("local_event_time") or {}),
+        )
+        .call()
+    )
+
+    del process_event_details, local_timezone
+
+    extract_event_date = (
+        task(decompose_datetime)
+        .validate()
+        .set_task_instance_id("extract_event_date")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=local_event_time,
+            datetime_column="time",
+            components=["date"],
+            remove_source=False,
+            column_prefix=None,
             **(params.get("extract_event_date") or {}),
         )
         .call()
     )
 
-    events_temporal = (
-        task(add_temporal_index)
-        .validate()
-        .set_task_instance_id("events_temporal")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=extract_event_date,
-            time_col="date",
-            groupers=groupers,
-            cast_to_datetime=True,
-            format="mixed",
-            **(params.get("events_temporal") or {}),
-        )
-        .call()
-    )
-
-    filter_balloon_events = (
-        task(filter_df)
-        .validate()
-        .set_task_instance_id("filter_balloon_events")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="balloon_landing",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("filter_balloon_events") or {}),
-        )
-        .call()
-    )
+    del local_event_time
 
     filter_airstrip_operations = (
         task(filter_df)
         .validate()
         .set_task_instance_id("filter_airstrip_operations")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -369,152 +444,15 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="airstrip_operations",
-            df=events_temporal,
-            reset_index=False,
+            values=None,
+            reset_index=True,
             **(params.get("filter_airstrip_operations") or {}),
-        )
-        .call()
-    )
-
-    filter_airstrip_maintenance = (
-        task(filter_df)
-        .validate()
-        .set_task_instance_id("filter_airstrip_maintenance")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="airstrip_maintenance",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("filter_airstrip_maintenance") or {}),
-        )
-        .call()
-    )
-
-    filter_airline_complaints = (
-        task(filter_df)
-        .validate()
-        .set_task_instance_id("filter_airline_complaints")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column_name="event_type",
-            op="equal",
-            value="airline_complaint",
-            df=events_temporal,
-            reset_index=False,
-            **(params.get("filter_airline_complaints") or {}),
-        )
-        .call()
-    )
-
-    process_balloon_details = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_balloon_details")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_balloon_events,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_balloon_details") or {}),
-        )
-        .call()
-    )
-
-    normalize_balloon_values = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_balloon_values")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_balloon_details,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_balloon_values") or {}),
-        )
-        .call()
-    )
-
-    drop_balloon_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_balloon_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_balloon_values,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_balloon_prefix") or {}),
-        )
-        .call()
-    )
-
-    process_airstrip_details = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_airstrip_details")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_airstrip_operations,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_airstrip_details") or {}),
         )
         .call()
     )
@@ -524,7 +462,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("normalize_airstrip_op_values")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -532,9 +469,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=filter_airstrip_operations,
             column="event_details",
-            df=process_airstrip_details,
             skip_if_not_exists=True,
             sort_columns=True,
             **(params.get("normalize_airstrip_op_values") or {}),
@@ -542,12 +480,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del filter_airstrip_operations
+
     drop_airstrip_op_prefix = (
         task(drop_column_prefix)
         .validate()
         .set_task_instance_id("drop_airstrip_op_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -555,6 +494,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=normalize_airstrip_op_values,
             prefix="event_details__",
@@ -564,12 +504,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    process_airstrip_maint_details = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_airstrip_maint_details")
+    del normalize_airstrip_op_values
+
+    map_airstrip_op_columns = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("map_airstrip_op_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -577,22 +518,549 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=filter_airstrip_maintenance,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_airstrip_maint_details") or {}),
+            df=drop_airstrip_op_prefix,
+            drop_columns=[],
+            retain_columns=[
+                "time_date",
+                "Arrival or departure",
+                "Camp/Lodge",
+                "Number of clients",
+            ],
+            rename_columns={
+                "time_date": "date",
+                "Arrival or departure": "direction",
+                "Camp/Lodge": "camp_lodge",
+                "Number of clients": "clients",
+            },
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("map_airstrip_op_columns") or {}),
         )
         .call()
     )
 
-    normalize_airstrip_maint_vals = (
+    del drop_airstrip_op_prefix
+
+    airstrip_direction_single = (
+        task(explode)
+        .validate()
+        .set_task_instance_id("airstrip_direction_single")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=map_airstrip_op_columns,
+            column_name="direction",
+            ignore_index=True,
+            **(params.get("airstrip_direction_single") or {}),
+        )
+        .call()
+    )
+
+    del map_airstrip_op_columns
+
+    airstrip_camp_single = (
+        task(explode)
+        .validate()
+        .set_task_instance_id("airstrip_camp_single")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=airstrip_direction_single,
+            column_name="camp_lodge",
+            ignore_index=True,
+            **(params.get("airstrip_camp_single") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_direction_single
+
+    convert_airstrip_op_ints = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("convert_airstrip_op_ints")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=airstrip_camp_single,
+            columns=["clients"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=False,
+            **(params.get("convert_airstrip_op_ints") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_camp_single
+
+    airstrip_direction_colors = (
+        task(apply_color_map)
+        .validate()
+        .set_task_instance_id("airstrip_direction_colors")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=convert_airstrip_op_ints,
+            input_column_name="direction",
+            output_column_name="direction_colors",
+            colormap={"Arrival": "#1f77b4", "Departure": "#ff7f0e"},
+            no_data_value=None,
+            no_data_color=None,
+            **(params.get("airstrip_direction_colors") or {}),
+        )
+        .call()
+    )
+
+    airstrip_client_totals = (
+        task(crosstab_summary)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            data=convert_airstrip_op_ints,
+            index_col="camp_lodge",
+            column_col="direction",
+            value_col="clients",
+            aggfunc="sum",
+            margins=True,
+            margins_name="Total",
+            fill_value=0,
+            dropna=True,
+            normalize=False,
+            reset_index=True,
+            **(params.get("airstrip_client_totals") or {}),
+        )
+        .call()
+    )
+
+    del convert_airstrip_op_ints
+
+    airstrip_client_totals_int = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals_int")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=airstrip_client_totals,
+            columns=["Arrival", "Departure", "Total"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=False,
+            **(params.get("airstrip_client_totals_int") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_client_totals
+
+    airstrip_client_totals_named = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals_named")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=airstrip_client_totals_int,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={
+                "camp_lodge": "Camp or lodge",
+                "Arrival": "Arrivals",
+                "Departure": "Departures",
+            },
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("airstrip_client_totals_named") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_client_totals_int
+
+    airstrip_client_totals_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=airstrip_client_totals_named,
+            column="Camp or lodge",
+            **(params.get("airstrip_client_totals_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_airstrip_client_totals = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_airstrip_client_totals")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=airstrip_client_totals_csv,
+            filename="airstrip_client_totals",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_airstrip_client_totals") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_client_totals_csv
+
+    airstrip_client_totals_table = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals_table")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=airstrip_client_totals_named,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("airstrip_client_totals_table") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_client_totals_named
+
+    airstrip_client_totals_html = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=airstrip_client_totals_table,
+            filename="airstrip_client_totals_table.html",
+            **(params.get("airstrip_client_totals_html") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_client_totals_table
+
+    airstrip_client_totals_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Airstrip Client Totals",
+            data=airstrip_client_totals_html,
+            **(params.get("airstrip_client_totals_widget") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_client_totals_html
+
+    airstrip_clients_chart = (
+        task(draw_time_series_line_chart)
+        .validate()
+        .set_task_instance_id("airstrip_clients_chart")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=airstrip_direction_colors,
+            x_axis="date",
+            y_axis="clients",
+            agg_function="sum",
+            time_frequency=time_frequency,
+            tick_frequency=tick_frequency,
+            group_column="direction",
+            group_order=["Arrival", "Departure"],
+            fill=False,
+            ascending=True,
+            color_column="direction_colors",
+            plot_style=None,
+            line_style={"shape": "linear", "width": 1.5},
+            layout_style={
+                "font_size": 12,
+                "font_color": "#1f2933",
+                "plot_bgcolor": "#f4f6f3",
+                "showlegend": True,
+                "hovermode": "x unified",
+                "legend_title": "Direction",
+                "xaxis": {"title": "Date"},
+                "yaxis": {"title": "Clients"},
+            },
+            output_type="html",
+            **(params.get("airstrip_clients_chart") or {}),
+        )
+        .call()
+    )
+
+    persist_airstrip_clients_chart = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("persist_airstrip_clients_chart")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=airstrip_clients_chart,
+            filename="airstrip_clients_over_time.html",
+            **(params.get("persist_airstrip_clients_chart") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_clients_chart
+
+    airstrip_clients_chart_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_clients_chart_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Airstrip Clients Over Time",
+            data=persist_airstrip_clients_chart,
+            **(params.get("airstrip_clients_chart_widget") or {}),
+        )
+        .call()
+    )
+
+    airstrip_lodge_chart = (
+        task(draw_bar_chart_by_mode)
+        .validate()
+        .set_task_instance_id("airstrip_lodge_chart")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=airstrip_direction_colors,
+            category="camp_lodge",
+            mode="stacked",
+            y_axis="clients",
+            stack_column="direction",
+            agg_function="sum",
+            stack_order=["Arrival", "Departure"],
+            ascending=True,
+            color_column="direction_colors",
+            plot_style=None,
+            bar_chart_configs=None,
+            overlay_opacity=0.6,
+            orientation="h",
+            category_order=None,
+            layout_style={
+                "bargap": 0.25,
+                "font_size": 12,
+                "font_color": "#1f2933",
+                "plot_bgcolor": "#f4f6f3",
+                "showlegend": True,
+                "legend_title": "Direction",
+                "xaxis": {"title": "Camp or lodge"},
+                "yaxis": {"title": "Clients"},
+            },
+            output_type="html",
+            **(params.get("airstrip_lodge_chart") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_direction_colors
+
+    persist_airstrip_lodge_chart = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("persist_airstrip_lodge_chart")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=airstrip_lodge_chart,
+            filename="airstrip_clients_by_camp.html",
+            **(params.get("persist_airstrip_lodge_chart") or {}),
+        )
+        .call()
+    )
+
+    del airstrip_lodge_chart
+
+    airstrip_lodge_chart_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_lodge_chart_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Airstrip Clients by Camp or Lodge",
+            data=persist_airstrip_lodge_chart,
+            **(params.get("airstrip_lodge_chart_widget") or {}),
+        )
+        .call()
+    )
+
+    filter_balloon_events = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("filter_balloon_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=extract_event_date,
+            column_name="event_type",
+            op="equal",
+            value="balloon_landing",
+            values=None,
+            reset_index=True,
+            **(params.get("filter_balloon_events") or {}),
+        )
+        .call()
+    )
+
+    normalize_balloon_values = (
         task(normalize_json_column)
         .validate()
-        .set_task_instance_id("normalize_airstrip_maint_vals")
+        .set_task_instance_id("normalize_balloon_values")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -600,22 +1068,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=filter_balloon_events,
             column="event_details",
-            df=process_airstrip_maint_details,
             skip_if_not_exists=True,
             sort_columns=True,
-            **(params.get("normalize_airstrip_maint_vals") or {}),
+            **(params.get("normalize_balloon_values") or {}),
         )
         .call()
     )
 
-    drop_airstrip_maintenance_prefix = (
+    del filter_balloon_events
+
+    drop_balloon_prefix = (
         task(drop_column_prefix)
         .validate()
-        .set_task_instance_id("drop_airstrip_maintenance_prefix")
+        .set_task_instance_id("drop_balloon_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -623,89 +1093,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=normalize_airstrip_maint_vals,
+            df=normalize_balloon_values,
             prefix="event_details__",
             duplicate_strategy="keep_original",
-            **(params.get("drop_airstrip_maintenance_prefix") or {}),
+            **(params.get("drop_balloon_prefix") or {}),
         )
         .call()
     )
 
-    process_airline_comp_details = (
-        task(process_events_details)
-        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
-        .set_task_instance_id("process_airline_comp_details")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_airline_complaints,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_airline_comp_details") or {}),
-        )
-        .call()
-    )
-
-    normalize_airline_comp_vals = (
-        task(normalize_json_column)
-        .validate()
-        .set_task_instance_id("normalize_airline_comp_vals")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            column="event_details",
-            df=process_airline_comp_details,
-            skip_if_not_exists=True,
-            sort_columns=True,
-            **(params.get("normalize_airline_comp_vals") or {}),
-        )
-        .call()
-    )
-
-    drop_airline_complaint_prefix = (
-        task(drop_column_prefix)
-        .validate()
-        .set_task_instance_id("drop_airline_complaint_prefix")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=normalize_airline_comp_vals,
-            prefix="event_details__",
-            duplicate_strategy="keep_original",
-            **(params.get("drop_airline_complaint_prefix") or {}),
-        )
-        .call()
-    )
+    del normalize_balloon_values
 
     map_balloon_columns = (
         task(map_columns)
         .validate()
         .set_task_instance_id("map_balloon_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -713,32 +1117,36 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_balloon_prefix,
             drop_columns=[],
             retain_columns=[
-                "date",
+                "time_date",
                 "Balloon Company",
                 "Where are clients staying?",
                 "# of passengers",
             ],
             rename_columns={
+                "time_date": "date",
                 "Balloon Company": "balloon_company",
-                "Where are clients staying?": "where_are_clients_staying",
-                "# of passengers": "no_of_passengers",
+                "Where are clients staying?": "lodge",
+                "# of passengers": "passengers",
             },
             raise_if_not_found=False,
+            duplicate_strategy="suffix",
             **(params.get("map_balloon_columns") or {}),
         )
         .call()
     )
 
-    remove_balloon_brackets = (
-        task(remove_brackets_from_column)
+    del drop_balloon_prefix
+
+    balloon_company_single = (
+        task(explode)
         .validate()
-        .set_task_instance_id("remove_balloon_brackets")
+        .set_task_instance_id("balloon_company_single")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -746,20 +1154,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=map_balloon_columns,
-            columns=["balloon_company", "where_are_clients_staying"],
-            **(params.get("remove_balloon_brackets") or {}),
+            column_name="balloon_company",
+            ignore_index=True,
+            **(params.get("balloon_company_single") or {}),
         )
         .call()
     )
 
-    rename_balloon_display = (
-        task(map_columns)
+    del map_balloon_columns
+
+    balloon_lodge_single = (
+        task(explode)
         .validate()
-        .set_task_instance_id("rename_balloon_display")
+        .set_task_instance_id("balloon_lodge_single")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -767,28 +1178,98 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=remove_balloon_brackets,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={
-                "date": "Date",
-                "balloon_company": "Balloon Company",
-                "where_are_clients_staying": "Where Are Clients Staying",
-                "no_of_passengers": "No Of Passengers",
-            },
-            raise_if_not_found=False,
-            **(params.get("rename_balloon_display") or {}),
+            df=balloon_company_single,
+            column_name="lodge",
+            ignore_index=True,
+            **(params.get("balloon_lodge_single") or {}),
         )
         .call()
     )
+
+    del balloon_company_single
+
+    balloon_lodge_filled = (
+        task(fill_na)
+        .validate()
+        .set_task_instance_id("balloon_lodge_filled")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=balloon_lodge_single,
+            value="Not recorded",
+            columns=["lodge"],
+            **(params.get("balloon_lodge_filled") or {}),
+        )
+        .call()
+    )
+
+    del balloon_lodge_single
+
+    balloon_passengers_int = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("balloon_passengers_int")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=balloon_lodge_filled,
+            columns=["passengers"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
+            **(params.get("balloon_passengers_int") or {}),
+        )
+        .call()
+    )
+
+    del balloon_lodge_filled
+
+    balloon_sorted = (
+        task(sort_values)
+        .validate()
+        .set_task_instance_id("balloon_sorted")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=balloon_passengers_int,
+            column_name="date",
+            ascending=True,
+            na_position="last",
+            **(params.get("balloon_sorted") or {}),
+        )
+        .call()
+    )
+
+    del balloon_passengers_int
 
     balloon_company_colors = (
         task(apply_cmap)
         .validate()
         .set_task_instance_id("balloon_company_colors")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -796,8 +1277,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=remove_balloon_brackets,
+            df=balloon_sorted,
             input_column_name="balloon_company",
             color_palette=category_color_palette,
             output_column_name="balloon_company_colors",
@@ -808,12 +1290,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    persist_balloon_landing = (
-        task(persist_df)
+    balloon_landings_named = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("persist_balloon_landing")
+        .set_task_instance_id("balloon_landings_named")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -821,22 +1302,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=rename_balloon_display,
-            filename="balloon_landing_summary_table",
-            **(params.get("persist_balloon_landing") or {}),
+            df=balloon_sorted,
+            drop_columns=[],
+            retain_columns=["date", "balloon_company", "lodge", "passengers"],
+            rename_columns={
+                "date": "Date",
+                "balloon_company": "Balloon company",
+                "lodge": "Clients staying at",
+                "passengers": "Passengers",
+            },
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("balloon_landings_named") or {}),
         )
         .call()
     )
 
-    balloon_landing_table_html = (
-        task(draw_table)
+    del balloon_sorted
+
+    balloon_landings_csv = (
+        task(set_index_column)
         .validate()
-        .set_task_instance_id("balloon_landing_table_html")
+        .set_task_instance_id("balloon_landings_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -844,27 +1334,76 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            dataframe=rename_balloon_display,
+            df=balloon_landings_named,
+            column="Date",
+            **(params.get("balloon_landings_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_balloon_landings = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_balloon_landings")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=balloon_landings_csv,
+            filename="balloon_landings",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_balloon_landings") or {}),
+        )
+        .call()
+    )
+
+    del balloon_landings_csv
+
+    balloon_landings_table = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("balloon_landings_table")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=balloon_landings_named,
             columns=None,
             table_config={
                 "enable_sorting": True,
                 "enable_filtering": True,
-                "enable_download": False,
+                "enable_download": True,
                 "hide_header": False,
             },
-            widget_id="Balloon Landing Summary",
-            **(params.get("balloon_landing_table_html") or {}),
+            **(params.get("balloon_landings_table") or {}),
         )
         .call()
     )
 
-    balloon_landing_table_html_url = (
+    del balloon_landings_named
+
+    balloon_landings_html = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("balloon_landing_table_html_url")
+        .set_task_instance_id("balloon_landings_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -872,41 +1411,45 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename_suffix="balloon_landing_summary_table.html",
-            text=balloon_landing_table_html,
-            **(params.get("balloon_landing_table_html_url") or {}),
+            text=balloon_landings_table,
+            filename="balloon_landings_table.html",
+            **(params.get("balloon_landings_html") or {}),
         )
         .call()
     )
 
-    balloon_landing_table_widget = (
+    del balloon_landings_table
+
+    balloon_landings_widget = (
         task(create_table_widget_single_view)
         .validate()
-        .set_task_instance_id("balloon_landing_table_widget")
+        .set_task_instance_id("balloon_landings_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Balloon Landing Summary",
-            data=balloon_landing_table_html_url,
-            **(params.get("balloon_landing_table_widget") or {}),
+            title="Balloon Landings",
+            data=balloon_landings_html,
+            **(params.get("balloon_landings_widget") or {}),
         )
         .call()
     )
 
+    del balloon_landings_html
+
     balloon_pax_chart = (
-        task(draw_grouped_line_time_series_chart)
+        task(draw_time_series_line_chart)
         .validate()
         .set_task_instance_id("balloon_pax_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -914,44 +1457,44 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             dataframe=balloon_company_colors,
             x_axis="date",
-            y_axis="no_of_passengers",
-            group_column="balloon_company",
+            y_axis="passengers",
             agg_function="sum",
             time_frequency=time_frequency,
+            tick_frequency=tick_frequency,
+            group_column="balloon_company",
             group_order=None,
-            fill=False,
-            ascending=False,
+            fill=True,
+            ascending=True,
             color_column="balloon_company_colors",
             plot_style=None,
-            line_style=None,
-            widget_id=None,
+            line_style={"shape": "linear", "width": 1.5},
             layout_style={
-                "font_size": 10,
-                "plot_bgcolor": "#f5f5f5",
-                "font_color": None,
-                "font_style": None,
+                "font_size": 12,
+                "font_color": "#1f2933",
+                "plot_bgcolor": "#f4f6f3",
                 "showlegend": True,
-                "legend_title": None,
-                "title": None,
-                "title_x": 0.5,
-                "title_y": 0.95,
+                "hovermode": "x unified",
+                "legend_title": "Balloon company",
                 "xaxis": {"title": "Date"},
                 "yaxis": {"title": "Passengers"},
             },
+            output_type="html",
             **(params.get("balloon_pax_chart") or {}),
         )
         .call()
     )
 
-    balloon_pax_chart_html_url = (
+    del time_frequency, tick_frequency
+
+    persist_balloon_pax_chart = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("balloon_pax_chart_html_url")
+        .set_task_instance_id("persist_balloon_pax_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -959,42 +1502,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename=None,
-            filename_suffix="balloon_pax_chart",
             text=balloon_pax_chart,
-            **(params.get("balloon_pax_chart_html_url") or {}),
+            filename="balloon_passengers_over_time.html",
+            **(params.get("persist_balloon_pax_chart") or {}),
         )
         .call()
     )
+
+    del balloon_pax_chart
 
     balloon_pax_chart_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("balloon_pax_chart_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Balloon Passengers Over Time",
-            data=balloon_pax_chart_html_url,
+            data=persist_balloon_pax_chart,
             **(params.get("balloon_pax_chart_widget") or {}),
         )
         .call()
     )
 
     balloon_lodge_chart = (
-        task(draw_bar_chart_1)
+        task(draw_bar_chart_by_mode)
         .validate()
         .set_task_instance_id("balloon_lodge_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1002,45 +1546,45 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             dataframe=balloon_company_colors,
-            category="where_are_clients_staying",
+            category="lodge",
             mode="stacked",
-            y_axis="no_of_passengers",
+            y_axis="passengers",
             stack_column="balloon_company",
             agg_function="sum",
-            ascending=True,
-            widget_id=None,
-            color_column="balloon_company_colors",
-            plot_style={"xperiodalignment": "middle"},
-            overlay_opacity=0.6,
-            category_order=None,
             stack_order=None,
+            ascending=True,
+            color_column="balloon_company_colors",
+            plot_style=None,
             bar_chart_configs=None,
+            overlay_opacity=0.6,
+            orientation="h",
+            category_order=None,
             layout_style={
-                "bargap": 0.05,
-                "bargroupgap": 0.05,
-                "title": None,
-                "title_x": 0.01,
-                "title_y": 0.95,
+                "bargap": 0.25,
+                "font_size": 12,
+                "font_color": "#1f2933",
+                "plot_bgcolor": "#f4f6f3",
                 "showlegend": True,
-                "font_size": 10,
-                "font_color": "#222222",
-                "plot_bgcolor": "#f5f5f5",
-                "xaxis": {"title": "Where clients are staying"},
+                "legend_title": "Balloon company",
+                "xaxis": {"title": "Where the clients are staying"},
                 "yaxis": {"title": "Passengers"},
             },
+            output_type="html",
             **(params.get("balloon_lodge_chart") or {}),
         )
         .call()
     )
 
-    balloon_lodge_chart_html_url = (
+    del balloon_company_colors
+
+    persist_balloon_lodge_chart = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("balloon_lodge_chart_html_url")
+        .set_task_instance_id("persist_balloon_lodge_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1048,42 +1592,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename=None,
-            filename_suffix="balloon_lodge_chart",
             text=balloon_lodge_chart,
-            **(params.get("balloon_lodge_chart_html_url") or {}),
+            filename="balloon_passengers_by_lodge.html",
+            **(params.get("persist_balloon_lodge_chart") or {}),
         )
         .call()
     )
+
+    del balloon_lodge_chart
 
     balloon_lodge_chart_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("balloon_lodge_chart_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Balloon Passengers by Lodge",
-            data=balloon_lodge_chart_html_url,
+            data=persist_balloon_lodge_chart,
             **(params.get("balloon_lodge_chart_widget") or {}),
         )
         .call()
     )
 
-    map_airstrip_op_columns = (
-        task(map_columns)
+    filter_airstrip_maintenance = (
+        task(filter_df)
         .validate()
-        .set_task_instance_id("map_airstrip_op_columns")
+        .set_task_instance_id("filter_airstrip_maintenance")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1091,103 +1636,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            df=drop_airstrip_op_prefix,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={
-                "Airline": "airline",
-                "Arrival or departure": "arrival_departure",
-                "Attendant": "attendant",
-                "Camp/Lodge": "camp_lodge",
-                "Number of clients": "no_of_clients",
-            },
-            raise_if_not_found=False,
-            **(params.get("map_airstrip_op_columns") or {}),
-        )
-        .call()
-    )
-
-    remove_airstrip_op_brackets = (
-        task(remove_brackets_from_column)
-        .validate()
-        .set_task_instance_id("remove_airstrip_op_brackets")
-        .handle_errors()
         .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
         .partial(
-            df=map_airstrip_op_columns,
-            columns=["airline", "arrival_departure", "attendant", "camp_lodge"],
-            **(params.get("remove_airstrip_op_brackets") or {}),
-        )
-        .call()
-    )
-
-    convert_airstrip_op_ints = (
-        task(convert_columns_to_int)
-        .validate()
-        .set_task_instance_id("convert_airstrip_op_ints")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=remove_airstrip_op_brackets,
-            columns=["no_of_clients"],
-            errors="coerce",
-            fill_value=0,
-            **(params.get("convert_airstrip_op_ints") or {}),
-        )
-        .call()
-    )
-
-    airstrip_op_summary_table = (
-        task(summarize_df)
-        .validate()
-        .set_task_instance_id("airstrip_op_summary_table")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=convert_airstrip_op_ints,
-            groupby_cols=["camp_lodge", "arrival_departure"],
-            summary_params=[
-                {
-                    "display_name": "no_of_clients",
-                    "aggregator": "sum",
-                    "column": "no_of_clients",
-                    "decimal_places": 0,
-                }
-            ],
+            df=extract_event_date,
+            column_name="event_type",
+            op="equal",
+            value="airstrip_maintenance",
+            values=None,
             reset_index=True,
-            **(params.get("airstrip_op_summary_table") or {}),
+            **(params.get("filter_airstrip_maintenance") or {}),
         )
         .call()
     )
 
-    pivot_airstrip_ops = (
-        task(pivot_dataframe)
+    del extract_event_date
+
+    normalize_airstrip_maint_vals = (
+        task(normalize_json_column)
         .validate()
-        .set_task_instance_id("pivot_airstrip_ops")
+        .set_task_instance_id("normalize_airstrip_maint_vals")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1195,23 +1663,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=airstrip_op_summary_table,
-            index="camp_lodge",
-            columns=["arrival_departure"],
-            values=["no_of_clients"],
-            fill_value=0,
-            **(params.get("pivot_airstrip_ops") or {}),
+            df=filter_airstrip_maintenance,
+            column="event_details",
+            skip_if_not_exists=True,
+            sort_columns=True,
+            **(params.get("normalize_airstrip_maint_vals") or {}),
         )
         .call()
     )
 
-    convert_pivot_int = (
-        task(convert_columns_to_int)
+    del filter_airstrip_maintenance
+
+    drop_airstrip_maintenance_prefix = (
+        task(drop_column_prefix)
         .validate()
-        .set_task_instance_id("convert_pivot_int")
+        .set_task_instance_id("drop_airstrip_maintenance_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1219,358 +1688,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=pivot_airstrip_ops,
-            columns=["arrival", "departure"],
-            errors="coerce",
-            fill_value=0,
-            **(params.get("convert_pivot_int") or {}),
+            df=normalize_airstrip_maint_vals,
+            prefix="event_details__",
+            duplicate_strategy="keep_original",
+            **(params.get("drop_airstrip_maintenance_prefix") or {}),
         )
         .call()
     )
 
-    rename_airstrip_op_display = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("rename_airstrip_op_display")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=convert_pivot_int,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={
-                "camp_lodge": "Camp Lodge",
-                "no_of_clients_Arrival": "Arrival",
-                "no_of_clients_Departure": "Departure",
-            },
-            raise_if_not_found=False,
-            **(params.get("rename_airstrip_op_display") or {}),
-        )
-        .call()
-    )
-
-    airstrip_direction_colors = (
-        task(apply_color_map)
-        .validate()
-        .set_task_instance_id("airstrip_direction_colors")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=convert_airstrip_op_ints,
-            input_column_name="arrival_departure",
-            output_column_name="arrival_departure_colors",
-            colormap={"Arrival": "#1f77b4", "Departure": "#ff7f0e"},
-            **(params.get("airstrip_direction_colors") or {}),
-        )
-        .call()
-    )
-
-    persist_airstrip_operations = (
-        task(persist_df)
-        .validate()
-        .set_task_instance_id("persist_airstrip_operations")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            df=rename_airstrip_op_display,
-            filename="airstrip_operations_summary_table",
-            **(params.get("persist_airstrip_operations") or {}),
-        )
-        .call()
-    )
-
-    airstrip_op_table_html = (
-        task(draw_table)
-        .validate()
-        .set_task_instance_id("airstrip_op_table_html")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=rename_airstrip_op_display,
-            columns=None,
-            table_config={
-                "enable_sorting": True,
-                "enable_filtering": True,
-                "enable_download": False,
-                "hide_header": False,
-            },
-            widget_id="Airstrip Operations Summary",
-            **(params.get("airstrip_op_table_html") or {}),
-        )
-        .call()
-    )
-
-    airstrip_op_table_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("airstrip_op_table_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename_suffix="airstrip_operations_summary_table.html",
-            text=airstrip_op_table_html,
-            **(params.get("airstrip_op_table_html_url") or {}),
-        )
-        .call()
-    )
-
-    airstrip_op_table_widget = (
-        task(create_table_widget_single_view)
-        .validate()
-        .set_task_instance_id("airstrip_op_table_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Airstrip Operations Summary",
-            data=airstrip_op_table_html_url,
-            **(params.get("airstrip_op_table_widget") or {}),
-        )
-        .call()
-    )
-
-    airstrip_clients_chart = (
-        task(draw_grouped_line_time_series_chart)
-        .validate()
-        .set_task_instance_id("airstrip_clients_chart")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=airstrip_direction_colors,
-            x_axis="date",
-            y_axis="no_of_clients",
-            group_column="arrival_departure",
-            agg_function="sum",
-            time_frequency=time_frequency,
-            group_order=None,
-            fill=False,
-            ascending=False,
-            color_column="arrival_departure_colors",
-            plot_style=None,
-            line_style=None,
-            widget_id=None,
-            layout_style={
-                "font_size": 10,
-                "plot_bgcolor": "#f5f5f5",
-                "font_color": None,
-                "font_style": None,
-                "showlegend": True,
-                "legend_title": None,
-                "title": None,
-                "title_x": 0.5,
-                "title_y": 0.95,
-                "xaxis": {"title": "Date"},
-                "yaxis": {"title": "Clients"},
-            },
-            **(params.get("airstrip_clients_chart") or {}),
-        )
-        .call()
-    )
-
-    airstrip_clients_chart_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("airstrip_clients_chart_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename=None,
-            filename_suffix="airstrip_clients_chart",
-            text=airstrip_clients_chart,
-            **(params.get("airstrip_clients_chart_html_url") or {}),
-        )
-        .call()
-    )
-
-    airstrip_clients_chart_widget = (
-        task(create_plot_widget_single_view)
-        .validate()
-        .set_task_instance_id("airstrip_clients_chart_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Airstrip Clients Over Time",
-            data=airstrip_clients_chart_html_url,
-            **(params.get("airstrip_clients_chart_widget") or {}),
-        )
-        .call()
-    )
-
-    airstrip_lodge_chart = (
-        task(draw_bar_chart_1)
-        .validate()
-        .set_task_instance_id("airstrip_lodge_chart")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            dataframe=rename_airstrip_op_display,
-            category="Camp Lodge",
-            mode="grouped",
-            bar_chart_configs=[
-                {
-                    "column": "Arrival",
-                    "agg_func": "sum",
-                    "label": "Arrival",
-                    "show_label": False,
-                    "style": {"marker_color": "#1f77b4"},
-                },
-                {
-                    "column": "Departure",
-                    "agg_func": "sum",
-                    "label": "Departure",
-                    "show_label": False,
-                    "style": {"marker_color": "#ff7f0e"},
-                },
-            ],
-            y_axis=None,
-            stack_column=None,
-            agg_function=None,
-            ascending=True,
-            widget_id=None,
-            color_column=None,
-            plot_style=None,
-            overlay_opacity=0.6,
-            category_order=None,
-            stack_order=None,
-            layout_style={
-                "bargap": 0.05,
-                "bargroupgap": 0.05,
-                "title": None,
-                "title_x": 0.01,
-                "title_y": 0.95,
-                "showlegend": True,
-                "font_size": 10,
-                "font_color": "#222222",
-                "plot_bgcolor": "#f5f5f5",
-                "xaxis": {"title": "Camp/Lodge"},
-                "yaxis": {"title": "Clients"},
-            },
-            **(params.get("airstrip_lodge_chart") or {}),
-        )
-        .call()
-    )
-
-    airstrip_lodge_chart_html_url = (
-        task(persist_text)
-        .validate()
-        .set_task_instance_id("airstrip_lodge_chart_html_url")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename=None,
-            filename_suffix="airstrip_lodge_chart",
-            text=airstrip_lodge_chart,
-            **(params.get("airstrip_lodge_chart_html_url") or {}),
-        )
-        .call()
-    )
-
-    airstrip_lodge_chart_widget = (
-        task(create_plot_widget_single_view)
-        .validate()
-        .set_task_instance_id("airstrip_lodge_chart_widget")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                never,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            title="Airstrip Clients by Camp/Lodge",
-            data=airstrip_lodge_chart_html_url,
-            **(params.get("airstrip_lodge_chart_widget") or {}),
-        )
-        .call()
-    )
+    del normalize_airstrip_maint_vals
 
     map_airstrip_maintenance = (
         task(map_columns)
         .validate()
         .set_task_instance_id("map_airstrip_maintenance")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1578,23 +1712,29 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_airstrip_maintenance_prefix,
             drop_columns=[],
-            retain_columns=["date", "Maintenance type"],
-            rename_columns={"Maintenance type": "maintenance_type"},
+            retain_columns=["time", "time_date", "Maintenance type"],
+            rename_columns={
+                "time_date": "date",
+                "Maintenance type": "maintenance_type",
+            },
             raise_if_not_found=False,
+            duplicate_strategy="suffix",
             **(params.get("map_airstrip_maintenance") or {}),
         )
         .call()
     )
 
-    rename_airstrip_maint_display = (
-        task(map_columns)
+    del drop_airstrip_maintenance_prefix
+
+    maintenance_sorted = (
+        task(sort_values)
         .validate()
-        .set_task_instance_id("rename_airstrip_maint_display")
+        .set_task_instance_id("maintenance_sorted")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1602,23 +1742,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=map_airstrip_maintenance,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={"date": "Date", "maintenance_type": "Maintenance Type"},
-            raise_if_not_found=False,
-            **(params.get("rename_airstrip_maint_display") or {}),
+            column_name="date",
+            ascending=True,
+            na_position="last",
+            **(params.get("maintenance_sorted") or {}),
         )
         .call()
     )
+
+    del map_airstrip_maintenance
 
     maintenance_type_colors = (
         task(apply_cmap)
         .validate()
         .set_task_instance_id("maintenance_type_colors")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1626,8 +1767,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=map_airstrip_maintenance,
+            df=maintenance_sorted,
             input_column_name="maintenance_type",
             color_palette=category_color_palette,
             output_column_name="maintenance_type_colors",
@@ -1638,12 +1780,59 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del category_color_palette
+
+    maintenance_named = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("maintenance_named")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=maintenance_sorted,
+            drop_columns=[],
+            retain_columns=["date", "maintenance_type"],
+            rename_columns={"date": "Date", "maintenance_type": "Maintenance type"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("maintenance_named") or {}),
+        )
+        .call()
+    )
+
+    del maintenance_sorted
+
+    maintenance_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("maintenance_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=maintenance_named, column="Date", **(params.get("maintenance_csv") or {})
+        )
+        .call()
+    )
+
     persist_airstrip_maintenance = (
         task(persist_df)
         .validate()
         .set_task_instance_id("persist_airstrip_maintenance")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1651,22 +1840,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="csv",
-            df=rename_airstrip_maint_display,
-            filename="airstrip_maintenance_summary_table",
+            df=maintenance_csv,
+            filename="airstrip_maintenance_log",
+            columns=None,
+            sanitize=False,
             **(params.get("persist_airstrip_maintenance") or {}),
         )
         .call()
     )
 
-    airstrip_maintenance_table_html = (
+    del maintenance_csv
+
+    airstrip_maintenance_table = (
         task(draw_table)
         .validate()
-        .set_task_instance_id("airstrip_maintenance_table_html")
+        .set_task_instance_id("airstrip_maintenance_table")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1674,27 +1867,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            dataframe=rename_airstrip_maint_display,
+            dataframe=maintenance_named,
             columns=None,
             table_config={
                 "enable_sorting": True,
                 "enable_filtering": True,
-                "enable_download": False,
+                "enable_download": True,
                 "hide_header": False,
             },
-            widget_id="Airstrip Maintenance Summary",
-            **(params.get("airstrip_maintenance_table_html") or {}),
+            **(params.get("airstrip_maintenance_table") or {}),
         )
         .call()
     )
 
-    airstrip_maint_table_html_url = (
+    del maintenance_named
+
+    airstrip_maintenance_html = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("airstrip_maint_table_html_url")
+        .set_task_instance_id("airstrip_maintenance_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1702,41 +1896,45 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename_suffix="airstrip_maintenance_summary_table.html",
-            text=airstrip_maintenance_table_html,
-            **(params.get("airstrip_maint_table_html_url") or {}),
+            text=airstrip_maintenance_table,
+            filename="airstrip_maintenance_log_table.html",
+            **(params.get("airstrip_maintenance_html") or {}),
         )
         .call()
     )
+
+    del airstrip_maintenance_table
 
     airstrip_maint_table_widget = (
         task(create_table_widget_single_view)
         .validate()
         .set_task_instance_id("airstrip_maint_table_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Airstrip Maintenance Summary",
-            data=airstrip_maint_table_html_url,
+            title="Airstrip Maintenance Log",
+            data=airstrip_maintenance_html,
             **(params.get("airstrip_maint_table_widget") or {}),
         )
         .call()
     )
 
+    del airstrip_maintenance_html
+
     airstrip_maint_chart = (
-        task(draw_time_series_bar_chart_1)
+        task(draw_time_series_bar_chart)
         .validate()
         .set_task_instance_id("airstrip_maint_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1744,40 +1942,38 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             dataframe=maintenance_type_colors,
-            x_axis="date",
-            y_axis="date",
+            x_axis="time",
+            y_axis="maintenance_type",
             category="maintenance_type",
             agg_function="count",
-            time_frequency=time_frequency,
+            time_interval=maintenance_interval,
             color_column="maintenance_type_colors",
             plot_style=None,
-            widget_id=None,
             layout_style={
-                "font_size": 10,
-                "plot_bgcolor": "#f5f5f5",
-                "font_color": None,
-                "font_style": None,
+                "font_size": 12,
+                "font_color": "#1f2933",
+                "plot_bgcolor": "#f4f6f3",
                 "showlegend": True,
-                "legend_title": None,
-                "title": None,
-                "title_x": 0.5,
-                "title_y": 0.95,
+                "legend_title": "Maintenance type",
                 "xaxis": {"title": "Date"},
                 "yaxis": {"title": "Maintenance events"},
             },
+            output_type="html",
             **(params.get("airstrip_maint_chart") or {}),
         )
         .call()
     )
 
-    airstrip_maint_chart_html_url = (
+    del maintenance_interval, maintenance_type_colors
+
+    persist_airstrip_maint_chart = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("airstrip_maint_chart_html_url")
+        .set_task_instance_id("persist_airstrip_maint_chart")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1785,42 +1981,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename=None,
-            filename_suffix="airstrip_maint_chart",
             text=airstrip_maint_chart,
-            **(params.get("airstrip_maint_chart_html_url") or {}),
+            filename="airstrip_maintenance_over_time.html",
+            **(params.get("persist_airstrip_maint_chart") or {}),
         )
         .call()
     )
+
+    del airstrip_maint_chart
 
     airstrip_maint_chart_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("airstrip_maint_chart_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Airstrip Maintenance Over Time",
-            data=airstrip_maint_chart_html_url,
+            data=persist_airstrip_maint_chart,
             **(params.get("airstrip_maint_chart_widget") or {}),
         )
         .call()
     )
 
-    logistics_dashboard = (
-        task(gather_dashboard)
+    airstrip_clients_png = (
+        task(html_to_png)
         .validate()
-        .set_task_instance_id("logistics_dashboard")
+        .set_task_instance_id("airstrip_clients_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1828,23 +2025,370 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
+        .partial(
+            html_path=persist_airstrip_clients_chart,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            config={
+                "width": 1280,
+                "height": 720,
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 1,
+                "timeout": 0,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("airstrip_clients_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_airstrip_clients_chart
+
+    airstrip_lodge_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("airstrip_lodge_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            html_path=persist_airstrip_lodge_chart,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            config={
+                "width": 1280,
+                "height": 720,
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 1,
+                "timeout": 0,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("airstrip_lodge_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_airstrip_lodge_chart
+
+    balloon_pax_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("balloon_pax_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            html_path=persist_balloon_pax_chart,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            config={
+                "width": 1280,
+                "height": 720,
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 1,
+                "timeout": 0,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("balloon_pax_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_balloon_pax_chart
+
+    balloon_lodge_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("balloon_lodge_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            html_path=persist_balloon_lodge_chart,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            config={
+                "width": 1280,
+                "height": 720,
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 1,
+                "timeout": 0,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("balloon_lodge_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_balloon_lodge_chart
+
+    airstrip_maint_png = (
+        task(html_to_png)
+        .validate()
+        .set_task_instance_id("airstrip_maint_png")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            html_path=persist_airstrip_maint_chart,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            config={
+                "width": 1280,
+                "height": 720,
+                "full_page": False,
+                "device_scale_factor": 2.0,
+                "wait_for_timeout": 1,
+                "timeout": 0,
+                "max_concurrent_pages": 1,
+            },
+            **(params.get("airstrip_maint_png") or {}),
+        )
+        .call()
+    )
+
+    del persist_airstrip_maint_chart
+
+    airstrip_client_totals_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_client_totals_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_airstrip_client_totals,
+            **(params.get("airstrip_client_totals_file") or {}),
+        )
+        .call()
+    )
+
+    del persist_airstrip_client_totals
+
+    balloon_landings_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("balloon_landings_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_balloon_landings,
+            **(params.get("balloon_landings_file") or {}),
+        )
+        .call()
+    )
+
+    del persist_balloon_landings
+
+    airstrip_maintenance_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_maintenance_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_airstrip_maintenance,
+            **(params.get("airstrip_maintenance_file") or {}),
+        )
+        .call()
+    )
+
+    del persist_airstrip_maintenance
+
+    airstrip_clients_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_clients_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=airstrip_clients_png, **(params.get("airstrip_clients_image") or {})
+        )
+        .call()
+    )
+
+    del airstrip_clients_png
+
+    airstrip_lodge_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_lodge_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=airstrip_lodge_png, **(params.get("airstrip_lodge_image") or {}))
+        .call()
+    )
+
+    del airstrip_lodge_png
+
+    balloon_pax_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("balloon_pax_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=balloon_pax_png, **(params.get("balloon_pax_image") or {}))
+        .call()
+    )
+
+    del balloon_pax_png
+
+    balloon_lodge_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("balloon_lodge_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=balloon_lodge_png, **(params.get("balloon_lodge_image") or {}))
+        .call()
+    )
+
+    del balloon_lodge_png
+
+    airstrip_maint_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("airstrip_maint_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=airstrip_maint_png, **(params.get("airstrip_maint_image") or {}))
+        .call()
+    )
+
+    del airstrip_maint_png
+
+    logistics_dashboard = (
+        task(gather_dashboard)
+        .validate()
+        .set_task_instance_id("logistics_dashboard")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[
-                balloon_pax_chart_widget,
-                balloon_lodge_chart_widget,
-                balloon_landing_table_widget,
+                airstrip_client_totals_widget,
                 airstrip_clients_chart_widget,
                 airstrip_lodge_chart_widget,
-                airstrip_op_table_widget,
-                airstrip_maint_chart_widget,
+                balloon_landings_widget,
+                balloon_pax_chart_widget,
+                balloon_lodge_chart_widget,
                 airstrip_maint_table_widget,
+                airstrip_maint_chart_widget,
             ],
             time_range=time_range,
             groupers=groupers,
+            files=[
+                airstrip_client_totals_file,
+                balloon_landings_file,
+                airstrip_maintenance_file,
+                airstrip_clients_image,
+                airstrip_lodge_image,
+                balloon_pax_image,
+                balloon_lodge_image,
+                airstrip_maint_image,
+            ],
             **(params.get("logistics_dashboard") or {}),
         )
         .call()
+    )
+
+    del (
+        workflow_details,
+        time_range,
+        groupers,
+        airstrip_client_totals_widget,
+        airstrip_clients_chart_widget,
+        airstrip_lodge_chart_widget,
+        balloon_landings_widget,
+        balloon_pax_chart_widget,
+        balloon_lodge_chart_widget,
+        airstrip_maint_table_widget,
+        airstrip_maint_chart_widget,
+        airstrip_client_totals_file,
+        balloon_landings_file,
+        airstrip_maintenance_file,
+        airstrip_clients_image,
+        airstrip_lodge_image,
+        balloon_pax_image,
+        balloon_lodge_image,
+        airstrip_maint_image,
     )
 
     return logistics_dashboard

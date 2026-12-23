@@ -50,7 +50,7 @@ jobs:
           fi
 
           echo "✅ spec.yaml validation passed"
-      
+
       - name: Validate test-cases.yaml
         run: |
           TEST_CASES_FILE="test-cases.yaml"
@@ -126,25 +126,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: prefix-dev/setup-pixi@v0.8.1
+      - uses: prefix-dev/setup-pixi@v0.9.6
         with:
-          pixi-version: v0.60.0
+          pixi-version: v0.80.0
 
-      - name: Write GEE key to file
-        env:
-          EE_KEY_JSON: ${{ secrets.EE_KEY_JSON }}
-        if: env.EE_KEY_JSON != ''
-        run: |
-          echo "${{ secrets.EE_KEY_JSON }}" > gee-key.json
-
-      - name: Run all workflow test cases
+      # The mock test cases only: their subjects and regions are the fixtures in dev/mock-io
+      # (dev/fixtures/build_mock_fixtures.py), so CI needs no connections or secrets. The live
+      # cases (mock_io: false) are skipped here; run them locally before a release.
+      - name: Run the mock test cases
         shell: bash
-        env:
-          # Add your GitHub secrets here
-          # They will be available to the workflow
-          ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__MEP_DEV__SERVER: ${{ secrets.ER_SERVER }}
-          ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__MEP_DEV__PASSWORD: ${{ secrets.ER_PASSWORD }}
-          ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__MEP_DEV__USERNAME: ${{ secrets.ER_USERNAME }}
         run: |
           chmod +x dev/pytest-cli.sh || true
-          pixi run --manifest-path pixi.toml -e default bash dev/pytest-cli.sh ${{ needs.discover.outputs.workflow_id }} --all
+          pixi run --manifest-path pixi.toml -e default bash dev/pytest-cli.sh ${{ needs.discover.outputs.workflow_id }} --all --mock-only

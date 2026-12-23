@@ -1,44 +1,83 @@
 id: logistics_report
+
+metadata:
+  name: MNC Logistics Report
+  description: >-
+    Airstrip clients, balloon landings and airstrip maintenance at Mara North Conservancy from
+    EarthRanger: arrivals and departures per camp or lodge, balloon passengers per company and
+    lodge, and a dated maintenance log, as tables and charts on one dashboard, with every table
+    and chart also offered as a file to download.
+  maintainers:
+    - name: Tevin Temu
+      email: tevin@wildlifedynamics.com
+      role: owner
+  outputs:
+    - name: Airstrip client totals
+      type: table
+      description: >-
+        Clients arriving and departing through the airstrip per camp or lodge, with a total
+        column and a total row, from the airstrip operations events. Saved as
+        airstrip_client_totals.csv.
+      indicators:
+        - name: Tourism
+    - name: Balloon landings
+      type: table
+      description: >-
+        One row per balloon landing: date, balloon company, where the clients are staying and
+        the number of passengers. Saved as balloon_landings.csv.
+      indicators:
+        - name: Tourism
+    - name: Airstrip maintenance log
+      type: table
+      description: >-
+        One row per airstrip maintenance event: date and maintenance type. Saved as
+        airstrip_maintenance_log.csv.
+      indicators:
+        - name: Infrastructure
+    - name: Logistics charts
+      type: chart
+      description: >-
+        Airstrip clients over time (arrivals and departures) and per camp or lodge, balloon
+        passengers over time and per lodge (by balloon company), and airstrip maintenance over
+        time (by type). Time series use the period chosen on the form (Auto by default, from the
+        length of the time range), in the form's time zone. Each chart is also saved as HTML and PNG.
+      indicators:
+        - name: Tourism
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/mnc-logistics-report
+  documentation: https://wildlife-dynamics.github.io/mnc-logistics-report/
+  readme: README.md
+  keywords: [logistics, airstrip, flights, balloon, tourism, maintenance, mara-north, earthranger]
+  thumbnail: resources/thumbnail.png
+  preview_images:
+    - resources/preview-overview.png
+    - resources/preview-airstrip.png
+
 requirements:
   - name: ecoscope-platform
-    version: ">=2.15.0, <2.16.0"
+    version: ==2.52.0
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: "0.1.0rc14.*"
+    version: "0.4.2.*"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
-  - name: ecoscope-workflows-ext-ste
-    version: "0.0.0rc1.*"
-    channel: https://repo.prefix.dev/ecoscope-workflows-custom/
-
-  - name: ecoscope-workflows-ext-mnc
-    version: "1.0.0.*"
-    channel: https://repo.prefix.dev/ecoscope-workflows-custom/
-
-  - name: ecoscope-workflows-ext-wwf-virunga
-    version: "0.0.1.*"
-    channel: https://repo.prefix.dev/ecoscope-workflows-custom/
-
-
+  # ext-custom needs pydeck 0.9.2, which only conda-forge has; listing it here is what lets the
+  # solver take it from conda-forge.
   - name: pydeck
-    version: 0.9.2
-    channel: conda-forge
-
-  - name: opentelemetry-sdk
-    version: ">=1.20.0,<2.0.0"
+    version: ==0.9.2
     channel: conda-forge
 
 rjsf-overrides:
   $defs:
-    TimeFrequency.enum: ["Day", "Week", "Month", "Quarter", "Year"]
-    TimeFrequency.default: "Month"
+    TimeFrequencyChoice.enum: ["Auto", "Day", "Week", "Month", "Quarter", "Year"]
+    TimeFrequencyChoice.default: "Auto"
 
 task-instance-defaults:
   skipif:
-    conditions: 
-      - any_is_empty_df 
-      - any_dependency_skipped 
+    conditions:
+      - any_is_empty_df
+      - any_dependency_skipped
 
 workflow:
   - name: Workflow Details
@@ -48,24 +87,23 @@ workflow:
   - name: Time Range
     id: time_range
     task: set_time_range
-      
+    partial:
+      time_format: "%d %b %Y %H:%M:%S"
+
   - name: Set Groupers
     id: groupers
     task: set_groupers
-    partial: 
+    partial:
       groupers: []
 
+  - name: Connect to EarthRanger
+    id: er_client_name
+    task: set_er_connection
 
-  - name: Select Time Frequency
-    id: time_frequency
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.plot.select_time_frequency
-
-
-  # One palette for every chart, so a category keeps the same color across the dashboard.
-  # A custom list keeps these exact colors (named colormaps get resampled to the category count).
-  - name: Set chart color palette
+  # One palette for the balloon companies and the maintenance types.
+  - name: Chart Color Palette
     id: category_color_palette
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.transformation.set_color_palette
+    task: set_color_palette
     partial:
       color_palette:
         type_: custom
@@ -80,23 +118,11 @@ workflow:
           - "#7f7f7f"
           - "#bcbd22"
           - "#17becf"
-          - "#aec7e8"
-          - "#ffbb78"
-          - "#98df8a"
-          - "#ff9896"
-          - "#c5b0d5"
-          - "#c49c94"
-          - "#f7b6d2"
-          - "#c7c7c7"
-          - "#dbdb8d"
-          - "#9edae5"
 
-  - name: Connect to EarthRanger
-    id: er_client_name
-    task: set_er_connection
-
-  # Get Logistic Events Only
-  - name: Retrieve Logistic Events Only
+  # 1. --- Events ---
+  # All three event types in one request. Events without a location are kept: the report never
+  # uses the location.
+  - name: Get logistics events
     id: get_events_data
     task: get_events
     partial:
@@ -113,574 +139,325 @@ workflow:
         - created_at
         - event_details
         - patrols
-      event_types: [
-        "balloon_landing",
-        "airstrip_operations",
-        "airstrip_maintenance",
-        "airline_complaint"
-        ]
-      raise_on_empty: true
+      event_types:
+        - balloon_landing
+        - airstrip_operations
+        - airstrip_maintenance
+      raise_on_empty: false
       include_details: true
       include_updates: false
       include_related_events: false
-      include_null_geometry: false
+      include_null_geometry: true
       include_display_values: false
-      force_point_geometry: true 
+      force_point_geometry: true
+      # Every state: new, active and resolved events all count.
+      event_states: null
 
-  # Extract date
-  - name: Extract date from events data
-    id: extract_event_date
-    task: extract_column_as_type
+  # Auto and the date labels go by the span the events cover, not the whole time range: a
+  # six-year range on data that starts last September is charted by month, not by year.
+  - name: Time span of the events
+    id: events_time_range
+    task: time_range_from_data
+    partial:
+      time_range: ${{ workflow.time_range.return }}
+      df: ${{ workflow.get_events_data.return }}
+      time_col: time
+
+  # Auto (the default) picks the period from that span: up to 2 months by day, up to 6 months
+  # by week, up to 5 years by month, longer by year. Every chart over time follows it.
+  - name: Time Period for Charts
+    id: time_frequency
+    task: resolve_time_frequency
+    partial:
+      time_range: ${{ workflow.events_time_range.return }}
+
+  # A date label every period would crowd the x axis on a long report: at most 16 labels.
+  - name: Date labels on the charts
+    id: tick_frequency
+    task: resolve_tick_frequency
+    partial:
+      time_range: ${{ workflow.events_time_range.return }}
+      time_frequency: ${{ workflow.time_frequency.return }}
+      max_ticks: 16
+
+  # The same period as core's bar chart writes it ("week", "month"), for the maintenance chart.
+  - name: Time interval for the maintenance chart
+    id: maintenance_interval
+    task: time_interval_from_frequency
+    partial:
+      time_frequency: ${{ workflow.time_frequency.return }}
+
+  # Field keys become the titles on the EarthRanger form and choice codes become their names
+  # ("karen_blixen" -> "Karen Blixen"), for all three event types at once.
+  - name: Show event details with field titles
+    id: process_event_details
+    task: process_events_details
     partial:
       df: ${{ workflow.get_events_data.return }}
-      column_name: time
-      output_type: date
-      output_column_name: date
+      client: ${{ workflow.er_client_name.return }}
+      map_to_titles: true
+      ordered: true
 
-  - name: Add temporal index on events
-    id: events_temporal
-    task: add_temporal_index
+  # Days are counted in the time zone chosen on the form, not in UTC: the event times are
+  # converted to it before the date is taken from them.
+  - name: Local time zone
+    id: local_timezone
+    task: get_timezone_from_time_range
+    skipif:
+      conditions:
+        - never
     partial:
-      df: ${{ workflow.extract_event_date.return }}
-      time_col: date
-      groupers: ${{ workflow.groupers.return }}
-      cast_to_datetime: true
-      format: mixed
+      time_range: ${{ workflow.time_range.return }}
 
-  - name: Filter events and get balloon sighting records 
-    id: filter_balloon_events
-    task: filter_df
+  - name: Convert event times to the local time zone
+    id: local_event_time
+    task: convert_values_to_timezone
     partial:
-      column_name: event_type	
-      op: equal
-      value: balloon_landing
-      df: ${{ workflow.events_temporal.return }}
-      reset_index: false
+      df: ${{ workflow.process_event_details.return }}
+      timezone: ${{ workflow.local_timezone.return }}
+      columns:
+        - time
 
-  - name: Filter events and get airstrip operation records 
+  # Adds time_date, the local calendar day of each event.
+  - name: Extract local date
+    id: extract_event_date
+    task: decompose_datetime
+    partial:
+      df: ${{ workflow.local_event_time.return }}
+      datetime_column: time
+      components:
+        - date
+      remove_source: false
+      column_prefix: null
+
+  # 2. --- Airstrip operations ---
+  # One event per group of clients on a flight: the camp or lodge, arrival or departure, and the
+  # number of clients.
+  - name: Airstrip operation events
     id: filter_airstrip_operations
     task: filter_df
     partial:
-      column_name: event_type	
+      df: ${{ workflow.extract_event_date.return }}
+      column_name: event_type
       op: equal
       value: airstrip_operations
-      df: ${{ workflow.events_temporal.return }}
-      reset_index: false
+      values: null
+      reset_index: true
 
-  - name: Filter events and get airstrip maintenance records 
-    id: filter_airstrip_maintenance
-    task: filter_df
-    partial:
-      column_name: event_type	
-      op: equal
-      value: airstrip_maintenance
-      df: ${{ workflow.events_temporal.return }}
-      reset_index: false
-  
-  - name: Filter events and get airline complaint records 
-    id: filter_airline_complaints
-    task: filter_df
-    partial:
-      column_name: event_type	
-      op: equal
-      value: airline_complaint
-      df: ${{ workflow.events_temporal.return }}
-      reset_index: false
-
-  - name: Process balloon event details 
-    id: process_balloon_details
-    task: process_events_details 
-    partial: 
-      df: ${{ workflow.filter_balloon_events.return }}
-      client: ${{ workflow.er_client_name.return }}
-      map_to_titles: true 
-      ordered: true 
-
-  - name: Normalize balloon event details values
-    id: normalize_balloon_values
-    task: normalize_json_column
-    partial:
-      column: event_details
-      df: ${{ workflow.process_balloon_details.return }}
-      skip_if_not_exists: true 
-      sort_columns: true 
-  
-  - name: Drop column prefix from balloon event details s
-    id: drop_balloon_prefix 
-    task: drop_column_prefix 
-    partial:
-      df: ${{ workflow.normalize_balloon_values.return }}
-      prefix: event_details__
-      duplicate_strategy: "keep_original"
-  
-  - name: Process airstrip operation event details 
-    id: process_airstrip_details
-    task: process_events_details 
-    partial: 
-      df: ${{ workflow.filter_airstrip_operations.return }}
-      client: ${{ workflow.er_client_name.return }}
-      map_to_titles: true 
-      ordered: true
-  
-  - name: Normalize airstrip operation event details values
+  - name: Unpack airstrip operation details
     id: normalize_airstrip_op_values
     task: normalize_json_column
-    partial: 
+    partial:
+      df: ${{ workflow.filter_airstrip_operations.return }}
       column: event_details
-      df: ${{ workflow.process_airstrip_details.return }}
-      skip_if_not_exists: true 
+      skip_if_not_exists: true
       sort_columns: true
-    
-  - name: Drop column prefix from airstrip operation event details 
-    id: drop_airstrip_op_prefix 
-    task: drop_column_prefix 
+
+  - name: Drop the details prefix from airstrip operation columns
+    id: drop_airstrip_op_prefix
+    task: drop_column_prefix
     partial:
       df: ${{ workflow.normalize_airstrip_op_values.return }}
       prefix: event_details__
-      duplicate_strategy: "keep_original"
+      duplicate_strategy: keep_original
 
-  - name: Process airstrip maintenance event details 
-    id: process_airstrip_maint_details
-    task: process_events_details 
-    partial: 
-      df: ${{ workflow.filter_airstrip_maintenance.return }}
-      client: ${{ workflow.er_client_name.return }}
-      map_to_titles: true 
-      ordered: true
-  
-  - name: Normalize airstrip maintenance event details values
-    id: normalize_airstrip_maint_vals
-    task: normalize_json_column
-    partial: 
-      column: event_details
-      df: ${{ workflow.process_airstrip_maint_details.return }}
-      skip_if_not_exists: true 
-      sort_columns: true
-  
-  - name: Drop column prefix from airstrip maintenance event details 
-    id: drop_airstrip_maintenance_prefix 
-    task: drop_column_prefix 
-    partial:
-      df: ${{ workflow.normalize_airstrip_maint_vals.return }}
-      prefix: event_details__
-      duplicate_strategy: "keep_original"
-
-  - name: Process airline complaint event details 
-    id: process_airline_comp_details
-    task: process_events_details 
-    partial: 
-      df: ${{ workflow.filter_airline_complaints.return }}
-      client: ${{ workflow.er_client_name.return }}
-      map_to_titles: true 
-      ordered: true
-  
-  - name: Normalize airline complaint event details values
-    id: normalize_airline_comp_vals
-    task: normalize_json_column
-    partial: 
-      column: event_details
-      df: ${{ workflow.process_airline_comp_details.return }}
-      skip_if_not_exists: true 
-      sort_columns: true
-
-  - name: Drop column prefix from airline complaint event details 
-    id: drop_airline_complaint_prefix 
-    task: drop_column_prefix 
-    partial:
-      df: ${{ workflow.normalize_airline_comp_vals.return }}
-      prefix: event_details__
-      duplicate_strategy: "keep_original"
-
-  - name: Map balloon columns 
-    id: map_balloon_columns 
-    task: map_columns
-    partial: 
-      df: ${{ workflow.drop_balloon_prefix.return }}
-      drop_columns: []
-      retain_columns: [
-        "date",
-        "Balloon Company",
-        "Where are clients staying?",
-        "# of passengers"
-      ]
-      rename_columns: {
-        "Balloon Company": "balloon_company",
-        "Where are clients staying?": "where_are_clients_staying",
-        "# of passengers":"no_of_passengers"
-        }
-      raise_if_not_found: false
-
-  - name: Remove brackets from columns in balloon events
-    id: remove_balloon_brackets
-    task: ecoscope_workflows_ext_mnc.tasks.transformation.remove_brackets_from_column
-
-    partial:
-      df: ${{ workflow.map_balloon_columns.return }}
-      columns:
-        - balloon_company
-        - where_are_clients_staying
-
-  - name: Rename balloon landing table columns for display
-    id: rename_balloon_display
+  - name: Keep airstrip operation columns
+    id: map_airstrip_op_columns
     task: map_columns
     partial:
-      df: ${{ workflow.remove_balloon_brackets.return }}
-      drop_columns: []
-      retain_columns: []
-      rename_columns: {
-        "date": "Date",
-        "balloon_company": "Balloon Company",
-        "where_are_clients_staying": "Where Are Clients Staying",
-        "no_of_passengers": "No Of Passengers"
-        }
-      raise_if_not_found: false
-
-
-  - name: Assign colors to balloon companies
-    id: balloon_company_colors
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.transformation.apply_cmap
-    partial:
-      df: ${{ workflow.remove_balloon_brackets.return }}
-      input_column_name: balloon_company
-      color_palette: ${{ workflow.category_color_palette.return }}
-      output_column_name: balloon_company_colors
-      color_format: "rgba_tuple"
-      alpha: 1.0
-
-  - name: Persist balloon landing summary table
-    id: persist_balloon_landing
-    task: persist_df
-    partial:
-      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filetype: csv
-      df: ${{ workflow.rename_balloon_display.return }}
-      filename: balloon_landing_summary_table
-
-  - name: Draw balloon landing summary table
-    id: balloon_landing_table_html
-    task: draw_table
-    partial:
-      dataframe: ${{ workflow.rename_balloon_display.return }}
-      columns: null
-      table_config:
-        enable_sorting: true
-        enable_filtering: true
-        enable_download: false
-        hide_header: false
-      widget_id: "Balloon Landing Summary"
-
-  - name: Save balloon landing summary table (HTML)
-    id: balloon_landing_table_html_url
-    task: persist_text
-    partial:
-      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename_suffix: balloon_landing_summary_table.html
-      text: ${{ workflow.balloon_landing_table_html.return }}
-
-  - name: Create balloon landing summary table widget
-    id: balloon_landing_table_widget
-    task: create_table_widget_single_view
-    skipif:
-      conditions:
-        - never
-    partial:
-      title: "Balloon Landing Summary"
-      data: ${{ workflow.balloon_landing_table_html_url.return }}
-
-  # map airstrip operations
-
-  # balloon landing charts
-  - name: Draw balloon passengers over time line chart
-    id: balloon_pax_chart
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.plot.draw_grouped_line_time_series_chart
-    partial:
-      dataframe: ${{ workflow.balloon_company_colors.return }}
-      x_axis: "date"
-      y_axis: "no_of_passengers"
-      group_column: "balloon_company"
-      agg_function: "sum"
-      time_frequency: ${{ workflow.time_frequency.return }}
-      group_order: null
-      fill: false 
-      ascending: false 
-      color_column: "balloon_company_colors"
-      plot_style: null
-      line_style: null 
-      widget_id: null
-      layout_style:
-        font_size: 10
-        plot_bgcolor: "#f5f5f5"
-        font_color: null 
-        font_style: null 
-        showlegend: true
-        legend_title: null
-        title: null 
-        title_x: 0.5 
-        title_y: 0.95
-        xaxis:
-          title: "Date"
-        yaxis:
-          title: "Passengers"
-
-  - name: Save balloon passengers over time chart (HTML)
-    id: balloon_pax_chart_html_url
-    task: persist_text
-    partial:
-      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename: null
-      filename_suffix: balloon_pax_chart
-      text: ${{ workflow.balloon_pax_chart.return }}
-
-  - name: Create balloon passengers over time chart widget
-    id: balloon_pax_chart_widget
-    task: create_plot_widget_single_view
-    skipif:
-      conditions:
-        - never
-    partial:
-      title: "Balloon Passengers Over Time"
-      data: ${{ workflow.balloon_pax_chart_html_url.return }}
-
-  - name: Draw balloon passengers by lodge bar chart
-    id: balloon_lodge_chart
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.plot.draw_bar_chart
-    partial:
-      dataframe: ${{ workflow.balloon_company_colors.return }}
-      category: "where_are_clients_staying"
-      mode: stacked
-      y_axis: "no_of_passengers"
-      stack_column: "balloon_company"
-      agg_function: "sum"
-      ascending: true
-      widget_id: null
-      color_column: "balloon_company_colors"      
-      plot_style:
-        xperiodalignment: "middle"
-      overlay_opacity: 0.6 
-      category_order: null
-      stack_order: null
-      bar_chart_configs: null 
-      layout_style:
-        bargap: 0.05
-        bargroupgap: 0.05
-        title: null
-        title_x: 0.01
-        title_y: 0.95
-        showlegend: true
-        font_size: 10
-        font_color: "#222222"
-        plot_bgcolor: "#f5f5f5"
-        xaxis:
-          title: "Where clients are staying"
-        yaxis:
-          title: "Passengers"
-
-  - name: Save balloon passengers by lodge chart (HTML)
-    id: balloon_lodge_chart_html_url
-    task: persist_text
-    partial:
-      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename: null
-      filename_suffix: balloon_lodge_chart
-      text: ${{ workflow.balloon_lodge_chart.return }}
-
-  - name: Create balloon passengers by lodge chart widget
-    id: balloon_lodge_chart_widget
-    task: create_plot_widget_single_view
-    skipif:
-      conditions:
-        - never
-    partial:
-      title: "Balloon Passengers by Lodge"
-      data: ${{ workflow.balloon_lodge_chart_html_url.return }}
-
-  - name: Map airstrip operation columns 
-    id: map_airstrip_op_columns 
-    task: map_columns
-    partial: 
       df: ${{ workflow.drop_airstrip_op_prefix.return }}
       drop_columns: []
-      retain_columns: []
-      rename_columns: {
-        "Airline":"airline",
-        "Arrival or departure":"arrival_departure",
-        "Attendant":"attendant",
-        "Camp/Lodge":"camp_lodge",
-        "Number of clients":"no_of_clients"
-        }
+      retain_columns:
+        - time_date
+        - Arrival or departure
+        - Camp/Lodge
+        - Number of clients
+      rename_columns:
+        time_date: date
+        Arrival or departure: direction
+        Camp/Lodge: camp_lodge
+        Number of clients: clients
       raise_if_not_found: false
+      duplicate_strategy: suffix
 
-  - name: Remove brackets from columns in airstrip operation events
-    id: remove_airstrip_op_brackets
-    task: ecoscope_workflows_ext_mnc.tasks.transformation.remove_brackets_from_column
+  # Choice fields come as lists (["Arrival"]); each of these has one choice per event.
+  - name: Direction as a single value
+    id: airstrip_direction_single
+    task: explode
     partial:
       df: ${{ workflow.map_airstrip_op_columns.return }}
-      columns:
-        - airline
-        - arrival_departure
-        - attendant
-        - camp_lodge
+      column_name: direction
+      ignore_index: true
 
-  - name: Convert columns to integer 
-    id: convert_airstrip_op_ints
-    task: ecoscope_workflows_ext_mnc.tasks.transformation.convert_columns_to_int
+  - name: Camp or lodge as a single value
+    id: airstrip_camp_single
+    task: explode
     partial:
-      df: ${{ workflow.remove_airstrip_op_brackets.return }} 
+      df: ${{ workflow.airstrip_direction_single.return }}
+      column_name: camp_lodge
+      ignore_index: true
+
+  # Missing or unreadable client counts count as 0.
+  - name: Client counts as whole numbers
+    id: convert_airstrip_op_ints
+    task: convert_columns_to_int
+    partial:
+      df: ${{ workflow.airstrip_camp_single.return }}
       columns:
-        - no_of_clients
+        - clients
       errors: coerce
       fill_value: 0
+      keep_missing: false
 
-  - name: Airstrip operation events summary table
-    id: airstrip_op_summary_table 
-    task: summarize_df 
-    partial:
-      df: ${{ workflow.convert_airstrip_op_ints.return }}
-      groupby_cols:
-        - camp_lodge
-        - arrival_departure
-      summary_params:
-        - display_name: no_of_clients 
-          aggregator: sum 
-          column: no_of_clients
-          decimal_places: 0 
-      reset_index: true
-
-  - name: Pivot airstrip operations summary table 
-    id: pivot_airstrip_ops
-    task: pivot_dataframe
-    partial: 
-      df: ${{ workflow.airstrip_op_summary_table.return }}
-      index: camp_lodge
-      columns: 
-        - arrival_departure 
-      values: 
-        - no_of_clients
-      fill_value: 0
-  
-  - name: Convert airstrip pivot table values to int
-    id: convert_pivot_int
-    task: ecoscope_workflows_ext_mnc.tasks.transformation.convert_columns_to_int
-    partial:
-      df: ${{ workflow.pivot_airstrip_ops.return }}
-      columns: 
-        - arrival
-        - departure 
-      errors: coerce 
-      fill_value: 0 
-      
-  - name: Rename airstrip operations table columns for display
-    id: rename_airstrip_op_display
-    task: map_columns
-    partial:
-      df: ${{ workflow.convert_pivot_int.return }}
-      drop_columns: []
-      retain_columns: []
-      rename_columns: {
-        "camp_lodge": "Camp Lodge",
-        "no_of_clients_Arrival": "Arrival",
-        "no_of_clients_Departure": "Departure"
-        }
-      raise_if_not_found: false
-
-
-  # Arrival/Departure use the palette's first two colors. The grouped bar chart sets one hex color
-  # per bar, so both airstrip charts use this fixed mapping to match each other.
-  - name: Assign colors to arrivals and departures
+  # Arrivals and departures keep the same two colors on both airstrip charts.
+  - name: Colors for arrivals and departures
     id: airstrip_direction_colors
     task: apply_color_map
     partial:
       df: ${{ workflow.convert_airstrip_op_ints.return }}
-      input_column_name: arrival_departure
-      output_column_name: arrival_departure_colors
+      input_column_name: direction
+      output_column_name: direction_colors
       colormap:
         Arrival: "#1f77b4"
         Departure: "#ff7f0e"
+      no_data_value: null
+      no_data_color: null
 
-  - name: Persist airstrip operations summary table
-    id: persist_airstrip_operations
+  # Clients per camp or lodge and direction, with a Total column and a Total row.
+  - name: Airstrip client totals
+    id: airstrip_client_totals
+    task: crosstab_summary
+    partial:
+      data: ${{ workflow.convert_airstrip_op_ints.return }}
+      index_col: camp_lodge
+      column_col: direction
+      value_col: clients
+      aggfunc: sum
+      margins: true
+      margins_name: Total
+      fill_value: 0
+      dropna: true
+      normalize: false
+      reset_index: true
+
+  - name: Client totals as whole numbers
+    id: airstrip_client_totals_int
+    task: convert_columns_to_int
+    partial:
+      df: ${{ workflow.airstrip_client_totals.return }}
+      columns:
+        - Arrival
+        - Departure
+        - Total
+      errors: coerce
+      fill_value: 0
+      keep_missing: false
+
+  - name: Name the airstrip client total columns
+    id: airstrip_client_totals_named
+    task: map_columns
+    partial:
+      df: ${{ workflow.airstrip_client_totals_int.return }}
+      drop_columns: []
+      retain_columns: []
+      rename_columns:
+        camp_lodge: Camp or lodge
+        Arrival: Arrivals
+        Departure: Departures
+      raise_if_not_found: false
+      duplicate_strategy: suffix
+
+  - name: Use camp or lodge as the CSV's first column
+    id: airstrip_client_totals_csv
+    task: set_index_column
+    partial:
+      df: ${{ workflow.airstrip_client_totals_named.return }}
+      column: Camp or lodge
+
+  - name: Save airstrip client totals (CSV)
+    id: persist_airstrip_client_totals
     task: persist_df
     partial:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
       filetype: csv
-      df: ${{ workflow.rename_airstrip_op_display.return }}
-      filename: airstrip_operations_summary_table
+      df: ${{ workflow.airstrip_client_totals_csv.return }}
+      filename: airstrip_client_totals
+      columns: null
+      sanitize: false
 
-  - name: Draw airstrip operations summary table
-    id: airstrip_op_table_html
+  - name: Draw airstrip client totals table
+    id: airstrip_client_totals_table
     task: draw_table
     partial:
-      dataframe: ${{ workflow.rename_airstrip_op_display.return }}
+      dataframe: ${{ workflow.airstrip_client_totals_named.return }}
       columns: null
       table_config:
         enable_sorting: true
         enable_filtering: true
-        enable_download: false
+        enable_download: true
         hide_header: false
-      widget_id: "Airstrip Operations Summary"
 
-  - name: Save airstrip operations summary table (HTML)
-    id: airstrip_op_table_html_url
+  - name: Save airstrip client totals table (HTML)
+    id: airstrip_client_totals_html
     task: persist_text
     partial:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename_suffix: airstrip_operations_summary_table.html
-      text: ${{ workflow.airstrip_op_table_html.return }}
+      text: ${{ workflow.airstrip_client_totals_table.return }}
+      filename: airstrip_client_totals_table.html
 
-  - name: Create airstrip operations summary table widget
-    id: airstrip_op_table_widget
+  - name: Create airstrip client totals widget
+    id: airstrip_client_totals_widget
     task: create_table_widget_single_view
     skipif:
       conditions:
         - never
     partial:
-      title: "Airstrip Operations Summary"
-      data: ${{ workflow.airstrip_op_table_html_url.return }}
+      title: "Airstrip Client Totals"
+      data: ${{ workflow.airstrip_client_totals_html.return }}
 
-
-  # airstrip operations charts
-  - name: Draw airstrip clients over time line chart
+  - name: Draw airstrip clients over time chart
     id: airstrip_clients_chart
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.plot.draw_grouped_line_time_series_chart
+    task: draw_time_series_line_chart
     partial:
       dataframe: ${{ workflow.airstrip_direction_colors.return }}
-      x_axis: "date"
-      y_axis: "no_of_clients"
-      group_column: "arrival_departure"
-      agg_function: "sum"
+      x_axis: date
+      y_axis: clients
+      agg_function: sum
       time_frequency: ${{ workflow.time_frequency.return }}
-      group_order: null 
+      tick_frequency: ${{ workflow.tick_frequency.return }}
+      group_column: direction
+      group_order:
+        - Arrival
+        - Departure
       fill: false
-      ascending: false 
-      color_column: "arrival_departure_colors"
+      ascending: true
+      color_column: direction_colors
       plot_style: null
-      line_style: null 
-      widget_id: null
+      line_style:
+        shape: linear
+        width: 1.5
       layout_style:
-        font_size: 10
-        plot_bgcolor: "#f5f5f5"
-        font_color: null 
-        font_style: null 
+        font_size: 12
+        font_color: "#1f2933"
+        plot_bgcolor: "#f4f6f3"
         showlegend: true
-        legend_title: null
-        title: null 
-        title_x: 0.5 
-        title_y: 0.95
+        hovermode: x unified
+        legend_title: Direction
         xaxis:
-          title: "Date"
+          title: Date
         yaxis:
-          title: "Clients"
+          title: Clients
+      output_type: html
 
   - name: Save airstrip clients over time chart (HTML)
-    id: airstrip_clients_chart_html_url
+    id: persist_airstrip_clients_chart
     task: persist_text
     partial:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename: null
-      filename_suffix: airstrip_clients_chart
       text: ${{ workflow.airstrip_clients_chart.return }}
+      filename: airstrip_clients_over_time.html
 
-  - name: Create airstrip clients over time chart widget
+  - name: Create airstrip clients over time widget
     id: airstrip_clients_chart_widget
     task: create_plot_widget_single_view
     skipif:
@@ -688,195 +465,497 @@ workflow:
         - never
     partial:
       title: "Airstrip Clients Over Time"
-      data: ${{ workflow.airstrip_clients_chart_html_url.return }}
+      data: ${{ workflow.persist_airstrip_clients_chart.return }}
 
-  - name: Draw airstrip clients by camp/lodge bar chart
+  # Sideways bars, so long camp names stay readable: arrivals and departures stacked per camp.
+  - name: Draw airstrip clients by camp or lodge chart
     id: airstrip_lodge_chart
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.plot.draw_bar_chart
+    task: draw_bar_chart_by_mode
     partial:
-      # grouped mode aggregates one column per bar, so it reads the wide table (one column per direction)
-      dataframe: ${{ workflow.rename_airstrip_op_display.return }}
-      category: "Camp Lodge"
-      mode: grouped
-      bar_chart_configs:
-        - column: "Arrival"
-          agg_func: "sum"
-          label: "Arrival"
-          show_label: false
-          style:
-            marker_color: "#1f77b4"
-        - column: "Departure"
-          agg_func: "sum"
-          label: "Departure"
-          show_label: false
-          style:
-            marker_color: "#ff7f0e"
-      y_axis: null
-      stack_column: null
-      agg_function: null
+      dataframe: ${{ workflow.airstrip_direction_colors.return }}
+      category: camp_lodge
+      mode: stacked
+      y_axis: clients
+      stack_column: direction
+      agg_function: sum
+      stack_order:
+        - Arrival
+        - Departure
       ascending: true
-      widget_id: null
-      color_column: null
+      color_column: direction_colors
       plot_style: null
+      bar_chart_configs: null
       overlay_opacity: 0.6
+      orientation: h
       category_order: null
-      stack_order: null
       layout_style:
-        bargap: 0.05
-        bargroupgap: 0.05
-        title: null
-        title_x: 0.01
-        title_y: 0.95
+        bargap: 0.25
+        font_size: 12
+        font_color: "#1f2933"
+        plot_bgcolor: "#f4f6f3"
         showlegend: true
-        font_size: 10
-        font_color: "#222222"
-        plot_bgcolor: "#f5f5f5"
+        legend_title: Direction
         xaxis:
-          title: "Camp/Lodge"
+          title: Camp or lodge
         yaxis:
-          title: "Clients"
+          title: Clients
+      output_type: html
 
-  - name: Save airstrip clients by camp/lodge chart (HTML)
-    id: airstrip_lodge_chart_html_url
+  - name: Save airstrip clients by camp or lodge chart (HTML)
+    id: persist_airstrip_lodge_chart
     task: persist_text
     partial:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename: null
-      filename_suffix: airstrip_lodge_chart
       text: ${{ workflow.airstrip_lodge_chart.return }}
+      filename: airstrip_clients_by_camp.html
 
-  - name: Create airstrip clients by camp/lodge chart widget
+  - name: Create airstrip clients by camp or lodge widget
     id: airstrip_lodge_chart_widget
     task: create_plot_widget_single_view
     skipif:
       conditions:
         - never
     partial:
-      title: "Airstrip Clients by Camp/Lodge"
-      data: ${{ workflow.airstrip_lodge_chart_html_url.return }}
+      title: "Airstrip Clients by Camp or Lodge"
+      data: ${{ workflow.persist_airstrip_lodge_chart.return }}
 
-  - name: Map airstrip maintenace columns
-    id: map_airstrip_maintenance
-    task: map_columns 
+  # 3. --- Balloon landings ---
+  - name: Balloon landing events
+    id: filter_balloon_events
+    task: filter_df
     partial:
-      df: ${{ workflow.drop_airstrip_maintenance_prefix.return }}
-      drop_columns: []
-      retain_columns: [
-        "date",
-        "Maintenance type"
-      ]
-      rename_columns: {
-        "Maintenance type":"maintenance_type"
-        }
-      raise_if_not_found: false
+      df: ${{ workflow.extract_event_date.return }}
+      column_name: event_type
+      op: equal
+      value: balloon_landing
+      values: null
+      reset_index: true
 
-  - name: Rename airstrip maintenance table columns for display
-    id: rename_airstrip_maint_display
+  - name: Unpack balloon landing details
+    id: normalize_balloon_values
+    task: normalize_json_column
+    partial:
+      df: ${{ workflow.filter_balloon_events.return }}
+      column: event_details
+      skip_if_not_exists: true
+      sort_columns: true
+
+  - name: Drop the details prefix from balloon landing columns
+    id: drop_balloon_prefix
+    task: drop_column_prefix
+    partial:
+      df: ${{ workflow.normalize_balloon_values.return }}
+      prefix: event_details__
+      duplicate_strategy: keep_original
+
+  - name: Keep balloon landing columns
+    id: map_balloon_columns
     task: map_columns
     partial:
-      df: ${{ workflow.map_airstrip_maintenance.return }}
+      df: ${{ workflow.drop_balloon_prefix.return }}
       drop_columns: []
-      retain_columns: []
-      rename_columns: {
-        "date": "Date",
-        "maintenance_type": "Maintenance Type"
-        }
+      retain_columns:
+        - time_date
+        - Balloon Company
+        - Where are clients staying?
+        - "# of passengers"
+      rename_columns:
+        time_date: date
+        Balloon Company: balloon_company
+        Where are clients staying?: lodge
+        "# of passengers": passengers
       raise_if_not_found: false
+      duplicate_strategy: suffix
 
-
-  - name: Assign colors to maintenance types
-    id: maintenance_type_colors
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.transformation.apply_cmap
+  # Choice fields come as lists (["Skyship"]); each of these has one choice per event.
+  - name: Balloon company as a single value
+    id: balloon_company_single
+    task: explode
     partial:
-      df: ${{ workflow.map_airstrip_maintenance.return }}
-      input_column_name: maintenance_type
+      df: ${{ workflow.map_balloon_columns.return }}
+      column_name: balloon_company
+      ignore_index: true
+
+  - name: Lodge as a single value
+    id: balloon_lodge_single
+    task: explode
+    partial:
+      df: ${{ workflow.balloon_company_single.return }}
+      column_name: lodge
+      ignore_index: true
+
+  # Where the clients stay is often left empty on the form.
+  - name: Mark landings with no lodge recorded
+    id: balloon_lodge_filled
+    task: fill_na
+    partial:
+      df: ${{ workflow.balloon_lodge_single.return }}
+      value: Not recorded
+      columns:
+        - lodge
+
+  # Whole passengers; a landing with no count recorded stays blank rather than 0.
+  - name: Passengers as whole numbers
+    id: balloon_passengers_int
+    task: convert_columns_to_int
+    partial:
+      df: ${{ workflow.balloon_lodge_filled.return }}
+      columns:
+        - passengers
+      errors: coerce
+      fill_value: 0
+      keep_missing: true
+
+  - name: Sort balloon landings by date
+    id: balloon_sorted
+    task: sort_values
+    partial:
+      df: ${{ workflow.balloon_passengers_int.return }}
+      column_name: date
+      ascending: true
+      na_position: last
+
+  - name: Colors for balloon companies
+    id: balloon_company_colors
+    task: apply_cmap
+    partial:
+      df: ${{ workflow.balloon_sorted.return }}
+      input_column_name: balloon_company
       color_palette: ${{ workflow.category_color_palette.return }}
-      output_column_name: maintenance_type_colors
-      color_format: "rgba_tuple"
+      output_column_name: balloon_company_colors
+      color_format: rgba_tuple
       alpha: 1.0
 
-  - name: Persist airstrip maintenance summary table
-    id: persist_airstrip_maintenance
-    task: persist_df
+  - name: Name the balloon landing columns
+    id: balloon_landings_named
+    task: map_columns
+    partial:
+      df: ${{ workflow.balloon_sorted.return }}
+      drop_columns: []
+      retain_columns:
+        - date
+        - balloon_company
+        - lodge
+        - passengers
+      rename_columns:
+        date: Date
+        balloon_company: Balloon company
+        lodge: Clients staying at
+        passengers: Passengers
+      raise_if_not_found: false
+      duplicate_strategy: suffix
 
+  - name: Use date as the CSV's first column
+    id: balloon_landings_csv
+    task: set_index_column
+    partial:
+      df: ${{ workflow.balloon_landings_named.return }}
+      column: Date
+
+  - name: Save balloon landings (CSV)
+    id: persist_balloon_landings
+    task: persist_df
     partial:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
       filetype: csv
-      df: ${{ workflow.rename_airstrip_maint_display.return }}
-      filename: airstrip_maintenance_summary_table
+      df: ${{ workflow.balloon_landings_csv.return }}
+      filename: balloon_landings
+      columns: null
+      sanitize: false
 
-  - name: Draw airstrip maintenance summary table
-    id: airstrip_maintenance_table_html
+  - name: Draw balloon landings table
+    id: balloon_landings_table
     task: draw_table
     partial:
-      dataframe: ${{ workflow.rename_airstrip_maint_display.return }}
+      dataframe: ${{ workflow.balloon_landings_named.return }}
       columns: null
       table_config:
         enable_sorting: true
         enable_filtering: true
-        enable_download: false
+        enable_download: true
         hide_header: false
-      widget_id: "Airstrip Maintenance Summary"
 
-  - name: Save airstrip maintenance summary table (HTML)
-    id: airstrip_maint_table_html_url
+  - name: Save balloon landings table (HTML)
+    id: balloon_landings_html
     task: persist_text
     partial:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename_suffix: airstrip_maintenance_summary_table.html
-      text: ${{ workflow.airstrip_maintenance_table_html.return }}
+      text: ${{ workflow.balloon_landings_table.return }}
+      filename: balloon_landings_table.html
 
-  - name: Create airstrip maintenance summary table widget
+  - name: Create balloon landings widget
+    id: balloon_landings_widget
+    task: create_table_widget_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      title: "Balloon Landings"
+      data: ${{ workflow.balloon_landings_html.return }}
+
+  # Filled areas stacked by company, so periods with no landings show as 0 and the top edge is
+  # the total.
+  - name: Draw balloon passengers over time chart
+    id: balloon_pax_chart
+    task: draw_time_series_line_chart
+    partial:
+      dataframe: ${{ workflow.balloon_company_colors.return }}
+      x_axis: date
+      y_axis: passengers
+      agg_function: sum
+      time_frequency: ${{ workflow.time_frequency.return }}
+      tick_frequency: ${{ workflow.tick_frequency.return }}
+      group_column: balloon_company
+      group_order: null
+      fill: true
+      ascending: true
+      color_column: balloon_company_colors
+      plot_style: null
+      line_style:
+        shape: linear
+        width: 1.5
+      layout_style:
+        font_size: 12
+        font_color: "#1f2933"
+        plot_bgcolor: "#f4f6f3"
+        showlegend: true
+        hovermode: x unified
+        legend_title: Balloon company
+        xaxis:
+          title: Date
+        yaxis:
+          title: Passengers
+      output_type: html
+
+  - name: Save balloon passengers over time chart (HTML)
+    id: persist_balloon_pax_chart
+    task: persist_text
+    partial:
+      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      text: ${{ workflow.balloon_pax_chart.return }}
+      filename: balloon_passengers_over_time.html
+
+  - name: Create balloon passengers over time widget
+    id: balloon_pax_chart_widget
+    task: create_plot_widget_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      title: "Balloon Passengers Over Time"
+      data: ${{ workflow.persist_balloon_pax_chart.return }}
+
+  - name: Draw balloon passengers by lodge chart
+    id: balloon_lodge_chart
+    task: draw_bar_chart_by_mode
+    partial:
+      dataframe: ${{ workflow.balloon_company_colors.return }}
+      category: lodge
+      mode: stacked
+      y_axis: passengers
+      stack_column: balloon_company
+      agg_function: sum
+      stack_order: null
+      ascending: true
+      color_column: balloon_company_colors
+      plot_style: null
+      bar_chart_configs: null
+      overlay_opacity: 0.6
+      orientation: h
+      category_order: null
+      layout_style:
+        bargap: 0.25
+        font_size: 12
+        font_color: "#1f2933"
+        plot_bgcolor: "#f4f6f3"
+        showlegend: true
+        legend_title: Balloon company
+        xaxis:
+          title: Where the clients are staying
+        yaxis:
+          title: Passengers
+      output_type: html
+
+  - name: Save balloon passengers by lodge chart (HTML)
+    id: persist_balloon_lodge_chart
+    task: persist_text
+    partial:
+      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      text: ${{ workflow.balloon_lodge_chart.return }}
+      filename: balloon_passengers_by_lodge.html
+
+  - name: Create balloon passengers by lodge widget
+    id: balloon_lodge_chart_widget
+    task: create_plot_widget_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      title: "Balloon Passengers by Lodge"
+      data: ${{ workflow.persist_balloon_lodge_chart.return }}
+
+  # 4. --- Airstrip maintenance ---
+  - name: Airstrip maintenance events
+    id: filter_airstrip_maintenance
+    task: filter_df
+    partial:
+      df: ${{ workflow.extract_event_date.return }}
+      column_name: event_type
+      op: equal
+      value: airstrip_maintenance
+      values: null
+      reset_index: true
+
+  - name: Unpack airstrip maintenance details
+    id: normalize_airstrip_maint_vals
+    task: normalize_json_column
+    partial:
+      df: ${{ workflow.filter_airstrip_maintenance.return }}
+      column: event_details
+      skip_if_not_exists: true
+      sort_columns: true
+
+  - name: Drop the details prefix from airstrip maintenance columns
+    id: drop_airstrip_maintenance_prefix
+    task: drop_column_prefix
+    partial:
+      df: ${{ workflow.normalize_airstrip_maint_vals.return }}
+      prefix: event_details__
+      duplicate_strategy: keep_original
+
+  - name: Keep airstrip maintenance columns
+    id: map_airstrip_maintenance
+    task: map_columns
+    partial:
+      df: ${{ workflow.drop_airstrip_maintenance_prefix.return }}
+      drop_columns: []
+      retain_columns:
+        - time
+        - time_date
+        - Maintenance type
+      rename_columns:
+        time_date: date
+        Maintenance type: maintenance_type
+      raise_if_not_found: false
+      duplicate_strategy: suffix
+
+  - name: Sort airstrip maintenance by date
+    id: maintenance_sorted
+    task: sort_values
+    partial:
+      df: ${{ workflow.map_airstrip_maintenance.return }}
+      column_name: date
+      ascending: true
+      na_position: last
+
+  - name: Colors for maintenance types
+    id: maintenance_type_colors
+    task: apply_cmap
+    partial:
+      df: ${{ workflow.maintenance_sorted.return }}
+      input_column_name: maintenance_type
+      color_palette: ${{ workflow.category_color_palette.return }}
+      output_column_name: maintenance_type_colors
+      color_format: rgba_tuple
+      alpha: 1.0
+
+  - name: Name the airstrip maintenance columns
+    id: maintenance_named
+    task: map_columns
+    partial:
+      df: ${{ workflow.maintenance_sorted.return }}
+      drop_columns: []
+      retain_columns:
+        - date
+        - maintenance_type
+      rename_columns:
+        date: Date
+        maintenance_type: Maintenance type
+      raise_if_not_found: false
+      duplicate_strategy: suffix
+
+  - name: Use date as the CSV's first column
+    id: maintenance_csv
+    task: set_index_column
+    partial:
+      df: ${{ workflow.maintenance_named.return }}
+      column: Date
+
+  - name: Save airstrip maintenance log (CSV)
+    id: persist_airstrip_maintenance
+    task: persist_df
+    partial:
+      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      filetype: csv
+      df: ${{ workflow.maintenance_csv.return }}
+      filename: airstrip_maintenance_log
+      columns: null
+      sanitize: false
+
+  - name: Draw airstrip maintenance log table
+    id: airstrip_maintenance_table
+    task: draw_table
+    partial:
+      dataframe: ${{ workflow.maintenance_named.return }}
+      columns: null
+      table_config:
+        enable_sorting: true
+        enable_filtering: true
+        enable_download: true
+        hide_header: false
+
+  - name: Save airstrip maintenance log table (HTML)
+    id: airstrip_maintenance_html
+    task: persist_text
+    partial:
+      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      text: ${{ workflow.airstrip_maintenance_table.return }}
+      filename: airstrip_maintenance_log_table.html
+
+  - name: Create airstrip maintenance log widget
     id: airstrip_maint_table_widget
     task: create_table_widget_single_view
     skipif:
       conditions:
         - never
     partial:
-      title: "Airstrip Maintenance Summary"
-      data: ${{ workflow.airstrip_maint_table_html_url.return }}
+      title: "Airstrip Maintenance Log"
+      data: ${{ workflow.airstrip_maintenance_html.return }}
 
-    # Logistics Dashboard
-
-  # airstrip maintenance chart
-  - name: Draw airstrip maintenance over time bar chart
+  - name: Draw airstrip maintenance over time chart
     id: airstrip_maint_chart
-    task: ecoscope_workflows_ext_wwf_virunga.tasks.plot.draw_time_series_bar_chart
+    task: draw_time_series_bar_chart
     partial:
       dataframe: ${{ workflow.maintenance_type_colors.return }}
-      x_axis: "date"
-      y_axis: "date"
-      category: "maintenance_type"
-      agg_function: "count"
-      time_frequency: ${{ workflow.time_frequency.return }}
-      color_column: "maintenance_type_colors" 
+      # The local event time, not the date: core's weekly grouping needs a timestamp.
+      x_axis: time
+      y_axis: maintenance_type
+      category: maintenance_type
+      agg_function: count
+      time_interval: ${{ workflow.maintenance_interval.return }}
+      color_column: maintenance_type_colors
       plot_style: null
-      widget_id: null
       layout_style:
-        font_size: 10
-        plot_bgcolor: "#f5f5f5"
-        font_color: null 
-        font_style: null 
+        font_size: 12
+        font_color: "#1f2933"
+        plot_bgcolor: "#f4f6f3"
         showlegend: true
-        legend_title: null
-        title: null 
-        title_x: 0.5 
-        title_y: 0.95
+        legend_title: Maintenance type
         xaxis:
-          title: "Date"
+          title: Date
         yaxis:
-          title: "Maintenance events"
+          title: Maintenance events
+      output_type: html
 
   - name: Save airstrip maintenance over time chart (HTML)
-    id: airstrip_maint_chart_html_url
+    id: persist_airstrip_maint_chart
     task: persist_text
     partial:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-      filename: null
-      filename_suffix: airstrip_maint_chart
       text: ${{ workflow.airstrip_maint_chart.return }}
+      filename: airstrip_maintenance_over_time.html
 
-  - name: Create airstrip maintenance over time chart widget
+  - name: Create airstrip maintenance over time widget
     id: airstrip_maint_chart_widget
     task: create_plot_widget_single_view
     skipif:
@@ -884,22 +963,185 @@ workflow:
         - never
     partial:
       title: "Airstrip Maintenance Over Time"
-      data: ${{ workflow.airstrip_maint_chart_html_url.return }}
+      data: ${{ workflow.persist_airstrip_maint_chart.return }}
+
+  # 5. --- Files to download ---
+  # Each chart is also saved as a PNG, one step per chart: an event type with no events in the
+  # period skips its own charts without stopping the others.
+  - name: Airstrip clients over time chart (PNG)
+    id: airstrip_clients_png
+    task: html_to_png
+    partial:
+      html_path: ${{ workflow.persist_airstrip_clients_chart.return }}
+      output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      config:
+        width: 1280
+        height: 720
+        full_page: false
+        device_scale_factor: 2.0
+        wait_for_timeout: 1
+        timeout: 0
+        max_concurrent_pages: 1
+
+  - name: Airstrip clients by camp or lodge chart (PNG)
+    id: airstrip_lodge_png
+    task: html_to_png
+    partial:
+      html_path: ${{ workflow.persist_airstrip_lodge_chart.return }}
+      output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      config:
+        width: 1280
+        height: 720
+        full_page: false
+        device_scale_factor: 2.0
+        wait_for_timeout: 1
+        timeout: 0
+        max_concurrent_pages: 1
+
+  - name: Balloon passengers over time chart (PNG)
+    id: balloon_pax_png
+    task: html_to_png
+    partial:
+      html_path: ${{ workflow.persist_balloon_pax_chart.return }}
+      output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      config:
+        width: 1280
+        height: 720
+        full_page: false
+        device_scale_factor: 2.0
+        wait_for_timeout: 1
+        timeout: 0
+        max_concurrent_pages: 1
+
+  - name: Balloon passengers by lodge chart (PNG)
+    id: balloon_lodge_png
+    task: html_to_png
+    partial:
+      html_path: ${{ workflow.persist_balloon_lodge_chart.return }}
+      output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      config:
+        width: 1280
+        height: 720
+        full_page: false
+        device_scale_factor: 2.0
+        wait_for_timeout: 1
+        timeout: 0
+        max_concurrent_pages: 1
+
+  - name: Airstrip maintenance over time chart (PNG)
+    id: airstrip_maint_png
+    task: html_to_png
+    partial:
+      html_path: ${{ workflow.persist_airstrip_maint_chart.return }}
+      output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      config:
+        width: 1280
+        height: 720
+        full_page: false
+        device_scale_factor: 2.0
+        wait_for_timeout: 1
+        timeout: 0
+        max_concurrent_pages: 1
+
+  # The Files list on the dashboard: the three tables as CSV, then the five chart images. A file
+  # whose steps were skipped (no events of that type) is left out of the list.
+  - name: Airstrip client totals file
+    id: airstrip_client_totals_file
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.persist_airstrip_client_totals.return }}
+
+  - name: Balloon landings file
+    id: balloon_landings_file
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.persist_balloon_landings.return }}
+
+  - name: Airstrip maintenance log file
+    id: airstrip_maintenance_file
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.persist_airstrip_maintenance.return }}
+
+  - name: Airstrip clients over time image
+    id: airstrip_clients_image
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.airstrip_clients_png.return }}
+
+  - name: Airstrip clients by camp or lodge image
+    id: airstrip_lodge_image
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.airstrip_lodge_png.return }}
+
+  - name: Balloon passengers over time image
+    id: balloon_pax_image
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.balloon_pax_png.return }}
+
+  - name: Balloon passengers by lodge image
+    id: balloon_lodge_image
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.balloon_lodge_png.return }}
+
+  - name: Airstrip maintenance over time image
+    id: airstrip_maint_image
+    task: create_files_single_view
+    skipif:
+      conditions:
+        - never
+    partial:
+      files: ${{ workflow.airstrip_maint_png.return }}
 
   - name: MNC Logistics Dashboard
     id: logistics_dashboard
     task: gather_dashboard
+    skipif:
+      conditions:
+        - never
     partial:
-      details: ${{ workflow.workflow_details.return}}
+      details: ${{ workflow.workflow_details.return }}
       widgets:
-        - ${{ workflow.balloon_pax_chart_widget.return }}
-        - ${{ workflow.balloon_lodge_chart_widget.return }}
-        - ${{ workflow.balloon_landing_table_widget.return }}
+        - ${{ workflow.airstrip_client_totals_widget.return }}
         - ${{ workflow.airstrip_clients_chart_widget.return }}
         - ${{ workflow.airstrip_lodge_chart_widget.return }}
-        - ${{ workflow.airstrip_op_table_widget.return }}
-        - ${{ workflow.airstrip_maint_chart_widget.return }}
+        - ${{ workflow.balloon_landings_widget.return }}
+        - ${{ workflow.balloon_pax_chart_widget.return }}
+        - ${{ workflow.balloon_lodge_chart_widget.return }}
         - ${{ workflow.airstrip_maint_table_widget.return }}
-      time_range: ${{ workflow.time_range.return}}
+        - ${{ workflow.airstrip_maint_chart_widget.return }}
+      time_range: ${{ workflow.time_range.return }}
       groupers: ${{ workflow.groupers.return }}
-      
+      files:
+        - ${{ workflow.airstrip_client_totals_file.return }}
+        - ${{ workflow.balloon_landings_file.return }}
+        - ${{ workflow.airstrip_maintenance_file.return }}
+        - ${{ workflow.airstrip_clients_image.return }}
+        - ${{ workflow.airstrip_lodge_image.return }}
+        - ${{ workflow.balloon_pax_image.return }}
+        - ${{ workflow.balloon_lodge_image.return }}
+        - ${{ workflow.airstrip_maint_image.return }}

@@ -4,7 +4,7 @@ author:
     organization: Wildlife Dynamics
     email: tevin@wildlifedynamics.com
 
-description: Processes Mara North Conservancy balloon landing, airstrip operations, and airstrip maintenance events from EarthRanger and produces summary tables of balloon passengers, airstrip client arrivals and departures, and maintenance activity, on an interactive dashboard.
-theory: "Each event type is processed as its own branch. Balloon landing records are listed by balloon company, lodge, and number of passengers; airstrip client counts are totalled per camp or lodge and pivoted into arrival and departure columns; and airstrip maintenance is kept as a dated log of maintenance types. Airline complaint events are fetched and processed but not yet published as an output."
-output_comment: "Outputs three CSV tables (balloon landings by company and lodge, airstrip clients per camp or lodge by arrival and departure, and a dated airstrip maintenance log) and a dashboard with a sortable, filterable table widget for each."
+description: Airstrip clients, balloon landings and airstrip maintenance at Mara North Conservancy from EarthRanger events, as tables and charts on one dashboard, with every table and chart offered as a CSV or PNG to download.
+theory: "Airstrip operations, balloon landing and airstrip maintenance events are fetched together, their details shown with the EarthRanger form's field titles, and dated in the form's time zone. Airstrip clients are summed per camp or lodge and per arrival or departure, with totals; balloon landings are listed with company, lodge and passengers; maintenance is listed by date and type. The charts over time group by a period picked from the length of the time range (Auto) unless one is chosen on the form."
+output_comment: "Outputs three tables (airstrip client totals, balloon landings, airstrip maintenance log) as CSV, five charts (airstrip clients over time and by camp or lodge, balloon passengers over time and by lodge, airstrip maintenance over time) as HTML and PNG, and a dashboard with a widget for each and the CSVs and PNGs in its Files list."
 citation: []

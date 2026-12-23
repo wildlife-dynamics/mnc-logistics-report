@@ -24,32 +24,21 @@
       "additionalProperties": false,
       "properties": {
         "since": {
+          "description": "The start time",
           "format": "date-time",
           "title": "Since",
-          "type": "string",
-          "description": "The start time"
+          "type": "string"
         },
         "until": {
+          "description": "The end time",
           "format": "date-time",
           "title": "Until",
-          "type": "string",
-          "description": "The end time"
+          "type": "string"
         },
         "timezone": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/TimezoneInfo"
-            }
-          ],
+          "$ref": "#/$defs/TimezoneInfo",
           "default": null,
           "title": "Timezone"
-        },
-        "time_format": {
-          "default": "%d %b %Y %H:%M:%S",
-          "title": "Time Format",
-          "type": "string",
-          "description": "The time format",
-          "ecoscope:advanced": true
         }
       },
       "required": [
@@ -60,27 +49,13 @@
       "description": "Choose the period of time to analyze.",
       "title": "Time Range"
     },
-    "time_frequency": {
-      "additionalProperties": false,
-      "properties": {
-        "time_frequency": {
-          "$ref": "#/$defs/TimeFrequency",
-          "title": "Time Frequency"
-        }
-      },
-      "required": [
-        "time_frequency"
-      ],
-      "type": "object",
-      "title": "Select Time Frequency"
-    },
     "er_client_name": {
       "additionalProperties": false,
       "properties": {
         "data_source": {
           "$ref": "#/$defs/EarthRangerConnection",
-          "title": "",
-          "description": "Select one of your configured data sources."
+          "description": "Select one of your configured data sources.",
+          "title": ""
         }
       },
       "required": [
@@ -88,6 +63,19 @@
       ],
       "type": "object",
       "title": "Connect to EarthRanger"
+    },
+    "time_frequency": {
+      "additionalProperties": false,
+      "properties": {
+        "time_frequency": {
+          "$ref": "#/$defs/TimeFrequencyChoice",
+          "default": "Auto",
+          "description": "Auto picks the period from how long the report covers: up to 2 months by day, up to 6 months by week, up to 5 years by month, longer by year. Or choose a period."
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Time Period for Charts"
     }
   },
   "$defs": {
@@ -119,19 +107,6 @@
       "title": "TimezoneInfo",
       "type": "object"
     },
-    "TimeFrequency": {
-      "enum": [
-        "Year",
-        "Quarter",
-        "Month",
-        "Week",
-        "Day",
-        "Hour",
-        "Minute"
-      ],
-      "title": "TimeFrequency",
-      "type": "string"
-    },
     "EarthRangerConnection": {
       "properties": {
         "name": {
@@ -144,6 +119,21 @@
       ],
       "title": "EarthRangerConnection",
       "type": "object"
+    },
+    "TimeFrequencyChoice": {
+      "description": "The form's choice of period: Auto, which goes by the time range, or a fixed one.",
+      "enum": [
+        "Auto",
+        "Year",
+        "Quarter",
+        "Month",
+        "Week",
+        "Day",
+        "Hour",
+        "Minute"
+      ],
+      "title": "TimeFrequencyChoice",
+      "type": "string"
     }
   },
   "uiSchema": {
@@ -157,15 +147,14 @@
       "ui:order": [
         "since",
         "until",
-        "timezone",
-        "time_format"
+        "timezone"
       ]
     },
     "ui:order": [
       "workflow_details",
       "time_range",
-      "time_frequency",
-      "er_client_name"
+      "er_client_name",
+      "time_frequency"
     ]
   },
   "additionalProperties": false
