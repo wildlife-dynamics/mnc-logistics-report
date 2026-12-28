@@ -70,7 +70,6 @@ the rest of the report still runs.
    | | Workflow Description | Optional notes |
    | Time Range | Since, Until *(required)* | The first and last day to report on |
    | | Timezone | Africa/Nairobi. Dates are counted in this time zone; left empty, in UTC |
-   | | Time Format *(advanced)* | How dates are written in the dashboard header. Leave the default |
    | Connect to EarthRanger | Data Source *(required)* | Your Mara North EarthRanger data source |
    | Time Period for Charts | Time Frequency | Auto (default: from the span of the events), or Day, Week, Month, Quarter or Year |
 
